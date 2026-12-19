@@ -175,13 +175,11 @@ export default function FluidCursor() {
         return;
       }
 
-      // Adaptive contrast on red #contact, crimson buttons, back-to-top circle, and red periods
-      const inContact = Boolean(target.closest('#contact'));
-      const inSurface = Boolean(target.closest('.m-surface'));
+      // Keep the cursor visible over crimson controls and selected enquiry tiles.
       const onRedSurface = Boolean(
-        target.closest('.m-btn, .footer__backtop, .showreel__ctrl[data-active="true"], .footer__aperture, .hero__aperture')
+        target.closest('.m-btn, .footer__backtop, .showreel__ctrl[data-active="true"], .footer__aperture, .hero__aperture, .enquiry__tile[data-selected="true"]')
       );
-      applyContrast((inContact && !inSurface) || onRedSurface ? 'white' : 'red');
+      applyContrast(onRedSurface ? 'white' : 'red');
 
       // Preserve native form controls
       if (target.closest(FORM_SELECTOR)) {

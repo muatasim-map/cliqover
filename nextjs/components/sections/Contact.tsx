@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import ContactForm from '@/components/ui/ContactForm';
+import ProjectEnquiry from '@/components/ui/ProjectEnquiry';
 
 const SOCIALS = [
   { href: 'https://www.linkedin.com/company/cliqover/', label: 'LinkedIn' },
@@ -7,20 +7,17 @@ const SOCIALS = [
   { href: 'https://youtube.com/@cliqover', label: 'YouTube' },
 ];
 
-/** contact (S08): Let's talk — Cliqover red contact field, Dubai & global contact details, verified socials, and enquiry form (animation: scene:contact) */
+/** contact (S08): Inline guided enquiry and direct contact links. */
 export default function Contact() {
   return (
-    <section id="contact" data-8b-section="contact" aria-labelledby="contact-title">
+    <section id="contact" data-8b-section="contact" aria-labelledby="contact-title" tabIndex={-1}>
       <h2 className="m-text-3 contact__title" id="contact-title" style={{ '--len': '10' } as CSSProperties}>
         <span className="contact__voice">Let&apos;s talk</span>
         <span className="m-dot" aria-hidden="true" />
       </h2>
+      <ProjectEnquiry />
       <div className="contact__grid">
         <div className="contact__info">
-          <p className="m-text-5 contact__lead">
-            Great things start with a conversation. Have a project in mind? Looking to grow your brand, build a digital product or transform your business? We&apos;d love to hear from you.
-          </p>
-
           <dl className="contact__places">
             <div>
               <dt className="m-text-6">General Enquiries</dt>
@@ -59,7 +56,6 @@ export default function Contact() {
           </div>
         </div>
 
-        <ContactForm />
       </div>
     </section>
   );

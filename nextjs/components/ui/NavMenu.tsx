@@ -6,7 +6,7 @@ const LINKS = [
   { href: '#capabilities', label: 'Services' },
   { href: '#work', label: 'Work' },
   { href: '#method', label: 'Approach' },
-  { href: '#contact', label: 'Contact' }
+  { href: '#contact', label: 'Let’s talk' }
 ];
 
 /** The Menu button and the phone menu overlay. */

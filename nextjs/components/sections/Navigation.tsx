@@ -18,7 +18,7 @@ const SECTION_THEME: Record<string, LogoTheme> = {
   again: 'dark',
   showreel: 'dark',
   method: 'light',
-  contact: 'red',
+  contact: 'light',
   footer: 'dark',
 };
 

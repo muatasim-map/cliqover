@@ -59,6 +59,7 @@ export function startMotionKit() {
   return false;
   };
   const step = now => {
+  if (paused) { running = false; return; }
   current += (target - current) * (1 - Math.exp(-5.3 * Math.min(0.05, (now - last) / 1000)));
   last = now;
   if (Math.abs(target - current) < 0.5) current = target;
