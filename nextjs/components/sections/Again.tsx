@@ -35,7 +35,7 @@ const POSTERS: CampaignPoster[] = [
     src: '/images/case-studies/blind-buy.webp',
     url: 'https://blind-buy-landingpage.vercel.app/',
     cursorMode: 'explore-project',
-    ambientRgb: [225, 29, 72],
+    ambientRgb: [197, 14, 13],
   },
   {
     id: 'salama-radiator',
@@ -208,8 +208,8 @@ export default function Again() {
         const i0 = Math.floor(focus);
         const i1 = Math.min(total - 1, i0 + 1);
         const frac = focus - i0;
-        const c0 = POSTERS[i0]?.ambientRgb ?? [225, 29, 72];
-        const c1 = POSTERS[i1]?.ambientRgb ?? [225, 29, 72];
+        const c0 = POSTERS[i0]?.ambientRgb ?? [197, 14, 13];
+        const c1 = POSTERS[i1]?.ambientRgb ?? [197, 14, 13];
         const r = Math.round(c0[0] + (c1[0] - c0[0]) * frac);
         const g = Math.round(c0[1] + (c1[1] - c0[1]) * frac);
         const b = Math.round(c0[2] + (c1[2] - c0[2]) * frac);

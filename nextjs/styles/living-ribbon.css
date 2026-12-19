@@ -1,0 +1,109 @@
+/* Living Ribbon band spanning #statement -> #capabilities (strictly clipped before #work) */
+@layer template.sections {
+  .living-ribbon-band {
+    position: relative;
+    z-index: 2;
+    overflow: clip;
+  }
+
+  /* Viewport-pinned WebGL canvas (clipped strictly to .living-ribbon-band via inline clip-path)
+     so canvasRect.top === 0 at ALL scroll positions including Hero->Manifesto handoff (zero +268px jump). */
+  .living-ribbon {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100svh;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .living-ribbon__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .living-ribbon[data-mode="webgl"] .living-ribbon__canvas {
+    opacity: 1;
+    filter: drop-shadow(0 18px 34px rgba(18, 2, 4, 0.28));
+  }
+
+  .living-ribbon[data-mode="svg"],
+  .living-ribbon[data-mode="reduced"] {
+    position: sticky;
+    top: 0;
+    left: 0;
+    margin-bottom: -100svh;
+  }
+
+  .living-ribbon__svg-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .living-ribbon__svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    display: block;
+    overflow: visible;
+    will-change: transform;
+  }
+
+  .living-ribbon__svg path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Single-actor dot handoff: when WebGL Crimson Unfurl owns the punctuation,
+     keep the DOM dot & landed Hero aperture hidden so only ONE physical crimson object exists. */
+  html[data-ribbon-owner="webgl"] #statement .statement__dot {
+    opacity: 0 !important;
+  }
+
+  html[data-ribbon-owner="webgl"] #hero .hero__aperture {
+    opacity: 0 !important;
+  }
+
+  /* While Hero is travelling down toward the dot in WebGL mode, hide DOM dot so it never pops early */
+  html[data-ribbon-webgl="true"] #statement .statement__dot {
+    opacity: 0 !important;
+  }
+
+  /* Guarantee copy, links, headings, opaque service cards, and #work stage sit above the ribbon,
+     while #work__plate stays behind it so the ribbon visibly glides behind the "WE" letterforms. */
+  .living-ribbon-band #statement > *,
+  .living-ribbon-band #capabilities > *,
+  .living-ribbon-band #work > .work__stage {
+    position: relative;
+    z-index: 3;
+  }
+
+  .living-ribbon-band #work > .work__plate {
+    z-index: 1;
+  }
+
+  /* Keep the Manifesto headline layer crisp behind the originating bead while body/nav sit above */
+  .living-ribbon-band #statement > .statement__title {
+    z-index: 1;
+  }
+
+  /* Seamless white -> charcoal horizon between Manifesto and Services */
+  .living-ribbon-band #capabilities {
+    border-top: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .living-ribbon__svg-wrap {
+      opacity: 0.55;
+    }
+  }
+}

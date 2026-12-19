@@ -18,7 +18,7 @@ const MONUMENTAL_SELECTOR = [
   '.footer__bye',
 ].join(',');
 
-const MAGNETIC_SELECTOR = '.m-btn, .m-btn-2, .nav__cta, .nav__brand, .showreel__ctrl';
+const MAGNETIC_SELECTOR = '.m-btn, .m-btn-2, .nav__cta, .nav__brand, .showreel__ctrl, .hero__moon, #statement .statement__dot';
 const FORM_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
 
 /**
@@ -232,6 +232,32 @@ export default function FluidCursor() {
       if (target.closest('.hero__link, #statement .statement__index a')) {
         magneticTarget = null;
         setMode('context', 'Explore');
+        return;
+      }
+
+      // Hero orbiting genie lamp -> crisp magnetic fusion cue with white ink on crimson mark
+      const heroMoon = target.closest<HTMLElement>('.hero__moon');
+      if (heroMoon) {
+        magneticTarget = heroMoon;
+        applyContrast('white');
+        setMode('magnetic');
+        return;
+      }
+
+      // Hero liquid-silk sphere -> subtle white circular lens response
+      if (target.closest('.hero__aperture')) {
+        magneticTarget = null;
+        applyContrast('white');
+        setMode('lens');
+        return;
+      }
+
+      // Manifesto crimson punctuation dot -> restrained magnetic pull cue
+      const stmtDot = target.closest<HTMLElement>('#statement .statement__dot');
+      if (stmtDot) {
+        magneticTarget = stmtDot;
+        applyContrast('red');
+        setMode('magnetic');
         return;
       }
 

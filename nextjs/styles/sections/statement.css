@@ -2,8 +2,10 @@
 @layer template.sections {
 #statement { position: relative; padding: clamp(104px, 14vh, 180px) var(--space-1) calc(var(--space-2) * 0.9); background: var(--color-2); }
 #statement .statement__title { font-size: clamp(42px, 8.7vw, 140px); line-height: 0.9; }
-#statement .statement__line { display: block; }
-#statement .statement__serif { color: var(--color-1); padding-right: 0.04em; }
+#statement .statement__line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+#statement .statement__line-inner { display: inline-block; font-weight: 800; letter-spacing: -0.05em; }
+#statement .statement__serif { color: var(--color-1); padding-right: 0.04em; font-weight: inherit; letter-spacing: inherit; }
+#statement .statement__dot { pointer-events: auto; }
 #statement .statement__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: clamp(56px, 11vh, 120px); }
 #statement .statement__lead { max-width: 36rem; }
 #statement .statement__index ul { display: grid; gap: 12px; }

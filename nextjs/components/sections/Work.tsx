@@ -1,4 +1,5 @@
 import PortfolioCover from '@/components/ui/PortfolioCover';
+import WorkTitle from '@/components/ui/WorkTitle';
 import { PORTFOLIO_PROJECTS } from '@/lib/portfolio-projects';
 
 /** work (S04): selected work: seven bespoke living portfolio covers on a horizontal track (animation: scene:work) */
@@ -8,10 +9,11 @@ export default function Work() {
       <div className="work__plate" aria-hidden="true" />
       <div className="work__stage">
         <div className="work__head">
-          <h2 className="m-text-3" id="work-title">
-            Ideas WE made real<span className="m-dot" aria-hidden="true" />
-          </h2>
-          <p className="m-text-5 work__lead">Different challenges. One creative mindset.</p>
+          <WorkTitle />
+          <p className="m-text-5 work__lead">
+            <span className="work__lead-muted">Your imagination.</span>
+            <span className="work__lead-strong">Our execution.</span>
+          </p>
         </div>
         <div className="work__window">
           <ul className="work__track" data-8b-items=":scope > .case" data-8b-fixed="7">

@@ -68,7 +68,7 @@ export default function Showreel() {
             if (vid && !vid.paused) vid.pause();
           }
         },
-        { rootMargin: '250px 0px', threshold: 0.01 }
+        { rootMargin: '400px 0px', threshold: 0.01 }
       );
       observer.observe(section);
     } else {
@@ -356,7 +356,7 @@ export default function Showreel() {
           0.16
         )
         .to([topSolid, botSolid], { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, 0.2)
-        .to([topStroke, botStroke], { opacity: 0.46, duration: 0.22, ease: 'power1.inOut' }, 0.22)
+        .to([topStroke, botStroke], { opacity: 0.56, duration: 0.22, ease: 'power1.inOut' }, 0.22)
 
         // Phase 05 / Cinema (0.58 -> 0.80): Reveal playback controls + subtle lateral drift
         .to(

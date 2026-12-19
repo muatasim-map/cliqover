@@ -3,8 +3,28 @@
 #work { position: relative; color: var(--color-2); }
 #work .work__plate { position: absolute; inset: 0 0 -2px; background: var(--color-1); }
 #work .work__stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: clamp(28px, 4vh, 48px); padding: clamp(104px, 14vh, 180px) var(--space-1) var(--space-2); }
-#work .work__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; }
-#work .work__lead { max-width: 25rem; color: var(--color-5); }
+#work .work__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; }
+#work .work__title { font-size: clamp(32px, 6.1vw, 94px); line-height: 0.94; letter-spacing: -0.042em; white-space: nowrap; }
+#work .work__word { display: inline-block; will-change: transform; }
+#work .work__we { position: relative; display: inline-block; margin-inline: 0.2em; letter-spacing: -0.015em; transform-origin: 50% 55%; will-change: transform; }
+#work .work__we-outline { display: inline-block; color: var(--color-1); -webkit-text-stroke: 3.4px rgba(255, 255, 255, 0.9); paint-order: stroke fill; will-change: opacity; }
+#work .work__we-fill { position: absolute; inset: 0; display: inline-block; color: var(--color-3); clip-path: inset(0% 100% 0% 0%); will-change: clip-path; }
+#work .work__title .m-dot { display: inline-block; will-change: transform; }
+#work .work__lead { display: grid; gap: 2px; max-width: 18rem; line-height: 1.15; letter-spacing: -0.02em; }
+#work .work__lead-muted { color: var(--color-5); font-weight: 400; }
+#work .work__lead-strong { color: var(--color-2); font-weight: 600; }
+@media (min-width: 900px) {
+  #work .work__head { flex-wrap: nowrap; }
+  #work .work__lead { text-align: right; max-width: none; white-space: nowrap; }
+}
+@media (max-width: 699px) {
+  #work .work__title { font-size: clamp(28px, 8vw, 42px); }
+  #work .work__we-outline { -webkit-text-stroke-width: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #work .work__we-outline { opacity: 0; }
+  #work .work__we-fill { clip-path: none; }
+}
 #work .work__track { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 #work .case { position: relative; display: block; overflow: hidden; border-radius: var(--radius-1); background: var(--color-7); aspect-ratio: 4 / 5; }
 #work .case__link { position: relative; display: block; width: 100%; height: 100%; color: inherit; text-decoration: none; }

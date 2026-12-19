@@ -1,18 +1,110 @@
-import type { CSSProperties } from 'react';
+'use client';
+
+import { useEffect, useRef, type CSSProperties } from 'react';
 import OffscreenSection from '@/components/ui/OffscreenSection';
+import CliqoverSymbol from '@/components/ui/CliqoverSymbol';
 
 /** Easily replaceable media source for the hero sphere (future 3D/creative upgrade). */
 const HERO_SPHERE_MEDIA = '/images/hero-sphere.jpg';
 
-/** hero: first screen: a one-word greeting whose full stop is a giant round photo (demo: "Hello") (animation: scene:hero) */
+/** hero: first screen: "Cliq." whose full stop is a giant liquid-textured sphere orbited by the CliqOver lamp (animation: scene:hero) */
 export default function Hero() {
+  const sheenRef = useRef<HTMLSpanElement>(null);
+  const sphereDepthRef = useRef<HTMLSpanElement>(null);
+  const orbitDepthRef = useRef<HTMLSpanElement>(null);
+
+  // Subtle pointer-responsive depth parallax & specular sheen (zero WebGL, decoupled from CSS view-timeline)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    const heroEl = document.getElementById('hero');
+    const sheen = sheenRef.current;
+    const sphereDepth = sphereDepthRef.current;
+    const orbitDepth = orbitDepthRef.current;
+    if (!heroEl || !sheen || !sphereDepth || !orbitDepth) return;
+
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let rafId = 0;
+    let isActive = true;
+
+    const tick = () => {
+      rafId = 0;
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+      curX += dx * 0.09;
+      curY += dy * 0.09;
+
+      sphereDepth.style.transform = `translate3d(${(curX * 10).toFixed(2)}px, ${(curY * 8).toFixed(2)}px, 0)`;
+      orbitDepth.style.transform = `translate3d(${(curX * -14).toFixed(2)}px, ${(curY * -11).toFixed(2)}px, 0)`;
+      sheen.style.setProperty('--sheen-x', `${(50 + curX * 26).toFixed(1)}%`);
+      sheen.style.setProperty('--sheen-y', `${(38 + curY * 24).toFixed(1)}%`);
+
+      if (isActive && (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002)) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId && isActive) rafId = requestAnimationFrame(tick);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (heroEl.classList.contains('is-offscreen')) return;
+      targetX = (e.clientX / window.innerWidth) * 2 - 1;
+      targetY = (e.clientY / window.innerHeight) * 2 - 1;
+      schedule();
+    };
+
+    const onLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      schedule();
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('mouseleave', onLeave);
+
+    // Phase-lock hero-moon-counter startTime to hero-orbit via Web Animations API (0.00° net drift)
+    const syncOrbitPhase = () => {
+      const orbitEl = heroEl.querySelector('.hero__orbit');
+      const uprightEl = heroEl.querySelector('.hero__moon-upright');
+      if (!orbitEl || !uprightEl) return;
+      const orbitAnim = orbitEl.getAnimations().find((a) => (a as CSSAnimation).animationName === 'hero-orbit');
+      const counterAnim = uprightEl
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === 'hero-moon-counter');
+      if (orbitAnim && counterAnim && orbitAnim.startTime !== null) {
+        counterAnim.startTime = orbitAnim.startTime;
+      }
+    };
+
+    syncOrbitPhase();
+    const mo = new MutationObserver(syncOrbitPhase);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-intro'] });
+    const phaseTimer = window.setTimeout(syncOrbitPhase, 120);
+
+    return () => {
+      isActive = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.clearTimeout(phaseTimer);
+      mo.disconnect();
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('mouseleave', onLeave);
+    };
+  }, []);
+
   return (
     <OffscreenSection id="hero" data-8b-section="hero" aria-labelledby="hero-title">
       <div className="hero__intro">
+        <p className="m-text-6 hero__eyebrow">Independent Digital Agency · Dubai</p>
         <p className="m-text-5 hero__lead">
           We&apos;re Cliqover, an independent digital agency. We design, build and grow brands, websites and digital products that people love. We&apos;d love to hear what you&apos;re working on.
-        </p>
-        {" "}
+        </p>{" "}
         <a className="m-link hero__link" href="#capabilities">
           <span className="m-link__label">Explore our services</span>
           <svg className="m-link__arrow" viewBox="0 0 16 16" aria-hidden="true">
@@ -20,7 +112,7 @@ export default function Hero() {
           </svg>
         </a>
       </div>
-      <h1 className="m-text-2 hero__title" id="hero-title" style={{ '--len': "4" } as CSSProperties}>
+      <h1 className="m-text-2 hero__title" id="hero-title" style={{ '--len': '4' } as CSSProperties}>
         <span className="hero__word">
           <span className="hero__mask">
             <span className="hero__glyphs">Cliq</span>
@@ -28,12 +120,23 @@ export default function Hero() {
         </span>
         <span className="hero__period" aria-hidden="true">
           <span className="hero__stage">
-            <span className="hero__orbit">
-              <span className="hero__moon" />
+            <span ref={orbitDepthRef} className="hero__parallax-orbit">
+              <span className="hero__orbit">
+                <span className="hero__moon">
+                  <span className="hero__moon-upright">
+                    <span className="hero__moon-float">
+                      <CliqoverSymbol className="hero__moon-svg" />
+                    </span>
+                  </span>
+                </span>
+              </span>
             </span>
-            <span className="hero__aperture">
-              <img className="hero__img" src={HERO_SPHERE_MEDIA} width="1200" height="1200" alt="" fetchPriority="high" />
-              <span className="hero__tint" />
+            <span ref={sphereDepthRef} className="hero__parallax-sphere">
+              <span className="hero__aperture">
+                <img className="hero__img" src={HERO_SPHERE_MEDIA} width="1200" height="1200" alt="" fetchPriority="high" />
+                <span ref={sheenRef} className="hero__sheen" />
+                <span className="hero__tint" />
+              </span>
             </span>
           </span>
         </span>

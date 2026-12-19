@@ -1,7 +1,7 @@
 /* section:navigation: transparent adaptive Cliqover logo + feathered scrim + floating center nav + CTA */
 @layer template.sections {
 #navigation { --nav-scrim: var(--color-1); position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px var(--space-1); pointer-events: none; }
-#navigation::before { content: ""; position: absolute; inset: 0 0 -18px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, color-mix(in srgb, var(--nav-scrim) 86%, transparent) 0%, color-mix(in srgb, var(--nav-scrim) 48%, transparent) 58%, transparent 100%); opacity: 0; transition: opacity .32s ease, background .28s ease; }
+#navigation::before { content: ""; position: absolute; inset: 0 0 -22px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, color-mix(in srgb, var(--nav-scrim) 96%, transparent) 0%, color-mix(in srgb, var(--nav-scrim) 72%, transparent) 58%, transparent 100%); opacity: 0; transition: opacity .32s ease, background .28s ease; }
 #navigation[data-scrolled="true"]::before { opacity: 1; }
 #navigation[data-logo-theme="dark"] { --nav-scrim: var(--color-1); }
 #navigation[data-logo-theme="light"] { --nav-scrim: var(--color-2); }

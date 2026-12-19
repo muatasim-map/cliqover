@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
 
   const htmlBody = `
     <div style="font-family: Arial, sans-serif; color: #0d0c11; line-height: 1.55; max-width: 600px;">
-      <h2 style="margin: 0 0 16px; color: #e11d48;">New Cliqover Project Enquiry</h2>
+      <h2 style="margin: 0 0 16px; color: #c50e0d;">New Cliqover Project Enquiry</h2>
       <p style="margin: 4px 0;"><strong>Full Name:</strong> ${escapeHtml(name)}</p>
       <p style="margin: 4px 0;"><strong>Email Address:</strong> ${escapeHtml(email)}</p>
       ${company ? `<p style="margin: 4px 0;"><strong>Company:</strong> ${escapeHtml(company)}</p>` : ''}

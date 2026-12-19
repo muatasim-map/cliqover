@@ -1,18 +1,29 @@
 /* section:capabilities: from the HTML version's <style data-8b-part="section:capabilities"> block */
 @layer template.sections {
 #capabilities { position: relative; padding: clamp(108px, 13.5svh, 152px) var(--space-1) var(--space-2); background: var(--color-1); color: var(--color-2); }
+#capabilities::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(52% 28% at 14% 26%, rgba(197, 14, 13, 0.13) 0%, transparent 72%), radial-gradient(48% 26% at 88% 52%, rgba(197, 14, 13, 0.1) 0%, transparent 70%), radial-gradient(54% 24% at 24% 78%, rgba(197, 14, 13, 0.085) 0%, transparent 72%); }
 #capabilities .capabilities__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; margin-bottom: clamp(40px, 7vh, 80px); }
-#capabilities .capabilities__lead { max-width: 27rem; color: var(--color-5); }
+#capabilities .capabilities__title-inner { display: inline-block; will-change: transform, font-weight, letter-spacing; }
+#capabilities .capabilities__lead { max-width: 27rem; color: var(--color-5); will-change: transform, opacity; }
 #capabilities .capabilities__deck { display: grid; gap: 20px; }
-#capabilities .service { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: clamp(18px, 2.4vw, 34px); overflow: hidden; box-shadow: var(--shadow-1); }
-#capabilities .service__text { display: flex; flex-direction: column; gap: 16px; }
-#capabilities .service__line { max-width: 30rem; color: var(--color-6); }
+#capabilities .service { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: clamp(18px, 2.4vw, 34px); overflow: hidden; box-shadow: 0 -22px 58px rgba(8, 7, 11, 0.58), 0 18px 46px rgba(8, 7, 11, 0.44), 0 0 0 1px rgba(255, 255, 255, 0.05); }
+#capabilities .service__text { display: flex; flex-direction: column; gap: 14px; }
+#capabilities .service__num { color: var(--color-3); letter-spacing: 0.14em; font-variant-numeric: tabular-nums; will-change: transform, opacity; }
+#capabilities .service__title { will-change: transform, opacity; }
+#capabilities .service__line { max-width: 30rem; color: var(--color-6); will-change: transform, opacity; }
 #capabilities .service__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; color: var(--color-6); }
+#capabilities .service__tags > li { will-change: transform, opacity; }
+#capabilities .service__media-stage { perspective: 1200px; min-height: 0; }
+#capabilities .service__media-parallax { width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
 #capabilities .service__media { overflow: hidden; border-radius: var(--radius-3); aspect-ratio: 16 / 10; }
-#capabilities .service__media img, #capabilities .service__media video, #capabilities .service__interactive { width: 100%; height: 100%; object-fit: cover; }
+#capabilities .service__media img, #capabilities .service__media video, #capabilities .service__interactive { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+#capabilities .service[data-service="ai-automation"] .service__media { position: relative; background: #ede3de; }
+#capabilities .service[data-service="ai-automation"] .service__media::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 42px rgba(42, 24, 20, 0.12); background: radial-gradient(circle at 50% 48%, transparent 56%, rgba(62, 42, 36, 0.08) 100%); }
+#capabilities .service[data-service="ai-automation"] .service__media img { object-fit: contain; filter: brightness(0.945) contrast(1.035) saturate(0.94); }
 #capabilities .service__shade { position: absolute; inset: 0; background: var(--color-1); opacity: 0; pointer-events: none; }
 @media (min-width: 900px) {
   #capabilities .service { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 3vw, 48px); height: min(62svh, 560px); min-height: 400px; }
+  #capabilities .service__media-stage { height: 100%; }
   #capabilities .service__media { aspect-ratio: auto; height: 100%; }
 }
 }

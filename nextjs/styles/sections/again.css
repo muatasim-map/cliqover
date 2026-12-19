@@ -4,7 +4,7 @@
 #again .gw__stage { position: sticky; top: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(8px, 1.4vh, 16px); height: 100svh; min-height: 580px; padding: clamp(90px, 11svh, 112px) var(--space-1) clamp(18px, 2.8svh, 32px); overflow: clip; }
 
 /* Subtle interpolated adaptive atmosphere behind the wheel */
-#again .gw__ambient { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 58% 50% at 50% 56%, rgba(var(--gw-amb-rgb, 225, 29, 72), 0.14) 0%, rgba(var(--gw-amb-rgb, 225, 29, 72), 0.04) 48%, transparent 76%); }
+#again .gw__ambient { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 58% 50% at 50% 56%, rgba(var(--gw-amb-rgb, 197, 14, 13), 0.14) 0%, rgba(var(--gw-amb-rgb, 197, 14, 13), 0.04) 48%, transparent 76%); }
 
 /* Header: permanent "Beyond the click." on left + dominant business-benefit statement on right */
 #again .again__head { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; }

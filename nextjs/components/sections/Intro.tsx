@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import CliqoverSymbol from '@/components/ui/CliqoverSymbol';
 
 const DISCOVERED = 'discovered'.split('');
 const DESIRED = 'desired'.split('');
@@ -29,7 +30,10 @@ export default function Intro() {
   const punctAnchorRef = useRef<HTMLSpanElement>(null);
 
   const portalRef = useRef<HTMLDivElement>(null);
+  const symWhiteRef = useRef<HTMLSpanElement>(null);
+  const symLampRef = useRef<SVGSVGElement>(null);
   const portalImgRef = useRef<HTMLImageElement>(null);
+  const satRef = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
   const withRef = useRef<HTMLParagraphElement>(null);
   const wmRef = useRef<HTMLImageElement>(null);
@@ -53,7 +57,10 @@ export default function Intro() {
     const chosWrap = chosWrapRef.current;
     const punctAnchor = punctAnchorRef.current;
     const portal = portalRef.current;
+    const symWhite = symWhiteRef.current;
+    const symLamp = symLampRef.current;
     const portalImg = portalImgRef.current;
+    const sat = satRef.current;
     const brand = brandRef.current;
     const withEl = withRef.current;
     const wm = wmRef.current;
@@ -62,7 +69,7 @@ export default function Intro() {
     if (
       !root || !dot || !pulse || !be || !beSlot1 || !beSlot2 || !beSlot3 ||
       !discWrap || !desWrap || !chosWrap || !punctAnchor ||
-      !portal || !portalImg || !brand || !withEl || !wm || !ptr
+      !portal || !symWhite || !symLamp || !portalImg || !sat || !brand || !withEl || !wm || !ptr
     ) {
       html.setAttribute('data-intro', 'done');
       return;
@@ -73,6 +80,7 @@ export default function Intro() {
 
     const heroStage = document.querySelector<HTMLElement>('#hero .hero__stage');
     const heroGlyphs = document.querySelector<HTMLElement>('#hero .hero__glyphs');
+    const heroEyebrow = document.querySelector<HTMLElement>('#hero .hero__eyebrow');
     const heroLead = document.querySelector<HTMLElement>('#hero .hero__lead');
     const heroLink = document.querySelector<HTMLElement>('#hero .hero__link');
     const heroOrbit = document.querySelector<HTMLElement>('#hero .hero__orbit');
@@ -86,7 +94,8 @@ export default function Intro() {
         // Ignore storage restrictions
       }
       if (heroStage) gsap.set(heroStage, { clearProps: 'opacity,visibility' });
-      if (heroGlyphs) gsap.set(heroGlyphs, { clearProps: 'transform,opacity,clip-path' });
+      if (heroGlyphs) gsap.set(heroGlyphs, { clearProps: 'transform,opacity,clip-path,letter-spacing' });
+      if (heroEyebrow) gsap.set(heroEyebrow, { clearProps: 'transform,opacity' });
       if (heroLead) gsap.set(heroLead, { clearProps: 'transform,opacity' });
       if (heroLink) gsap.set(heroLink, { clearProps: 'transform,opacity' });
       if (heroOrbit) gsap.set(heroOrbit, { clearProps: 'transform,opacity' });
@@ -99,7 +108,8 @@ export default function Intro() {
 
     // Prepare hero elements immediately before fonts resolve
     if (heroStage) gsap.set(heroStage, { opacity: 0 });
-    if (heroGlyphs) gsap.set(heroGlyphs, { yPercent: 95, opacity: 0 });
+    if (heroGlyphs) gsap.set(heroGlyphs, { yPercent: 95, opacity: 0, letterSpacing: '-0.02em' });
+    if (heroEyebrow) gsap.set(heroEyebrow, { y: 14, opacity: 0 });
     if (heroLead) gsap.set(heroLead, { y: 22, opacity: 0 });
     if (heroLink) gsap.set(heroLink, { y: 16, opacity: 0 });
     if (heroOrbit) gsap.set(heroOrbit, { scale: 0.72, opacity: 0 });
@@ -113,7 +123,8 @@ export default function Intro() {
       const vh = window.innerHeight;
       const cx = vw / 2;
       const cy = vh / 2;
-      const fullDiag = Math.hypot(vw, vh) * 1.35;
+      const symSize = Math.round(Math.max(108, Math.min(vw * 0.11, 148)));
+      const symCy = cy - Math.round(Math.min(vh * 0.09, 82));
 
       // Exact optical slot positions measured after webfont metrics settle
       const rBe1 = beSlot1.getBoundingClientRect();
@@ -134,6 +145,11 @@ export default function Intro() {
       const targetCx = stageRect && stageRect.width > 0 ? stageRect.left + stageRect.width / 2 : vw * 0.66;
       const targetCy = stageRect && stageRect.height > 0 ? stageRect.top + stageRect.height / 2 : vh * 0.66;
 
+      const moonRect = heroMoon?.getBoundingClientRect();
+      const moonSize = moonRect && moonRect.width > 0 ? moonRect.width : Math.max(46, Math.min(vw * 0.044, 66));
+      const moonCx = moonRect && moonRect.width > 0 ? moonRect.left + moonRect.width / 2 : targetCx;
+      const moonCy = moonRect && moonRect.height > 0 ? moonRect.top + moonRect.height / 2 : targetCy - targetDiam * 0.59;
+
       const discChars = gsap.utils.toArray<HTMLElement>('.intro__ch', discWrap);
       const desChars = gsap.utils.toArray<HTMLElement>('.intro__ch', desWrap);
       const chosChars = gsap.utils.toArray<HTMLElement>('.intro__ch', chosWrap);
@@ -142,6 +158,8 @@ export default function Intro() {
       gsap.set(dot, { xPercent: -50, yPercent: -50, left: cx, top: cy, width: 11, height: 11, opacity: 0, scale: 0 });
       gsap.set(pulse, { xPercent: -50, yPercent: -50, left: cx, top: cy, scale: 0.4, opacity: 0 });
       gsap.set(portal, { xPercent: -50, yPercent: -50 });
+      gsap.set(symWhite, { xPercent: -50, yPercent: -50, scale: 0, opacity: 0 });
+      gsap.set(sat, { xPercent: -50, yPercent: -50, left: cx, top: symCy, width: symSize, height: symSize, opacity: 0 });
       gsap.set(be, { x: rBe1.left, y: rBe1.top, opacity: 0 });
       gsap.set(discWrap, { clipPath: 'inset(0 100% 0 0)' });
       gsap.set(discChars, { scaleX: 0.62, y: 14, opacity: 0 });
@@ -196,18 +214,7 @@ export default function Intro() {
           { clipPath: 'inset(-20% 0% -20% 0%)', duration: 0.42, ease: 'power3.inOut' },
           0.32
         )
-        .to(
-          discChars,
-          {
-            scaleX: 1,
-            y: 0,
-            opacity: 1,
-            stagger: 0.024,
-            duration: 0.3,
-            ease: 'power3.out',
-          },
-          0.32
-        );
+        .to(discChars, { scaleX: 1, y: 0, opacity: 1, fontWeight: 800, stagger: 0.024, duration: 0.3, ease: 'power3.out' }, 0.32);
 
       // === SCENE 03 — BE DESIRED (0.92 -> 1.58s) ===
       // Discovered letters peel toward orb; orb swells and curves italic serif "desired" via magnetic gravity
@@ -303,55 +310,51 @@ export default function Intro() {
         .to(be, { x: rBe3.left - 3, duration: 0.06, ease: 'power2.out' }, 1.94)
         .to(be, { x: rBe3.left, duration: 0.14, ease: 'power2.out' }, 2.0);
 
-      // === SCENE 05 — WITH CLIQOVER (2.22 -> 2.82s) ===
-      // Crimson punctuation swells radially FROM exact period anchor to swallow the viewport
+      // === SCENE 05 — THE LAMP SYMBOL REVEAL & WITH CLIQOVER (2.20 -> 2.86s) ===
+      // 1. Red dot expands -> 2. White center opens -> 3. Arabian genie lamp reveals -> 4. With Cliqover appears
       tl.set(portal, { left: punctX, top: punctY, width: punctSize, height: punctSize, opacity: 1 }, 2.2)
         .set(dot, { opacity: 0 }, 2.21)
+        .to([be, chosWrap], { opacity: 0, duration: 0.16, ease: 'power2.in' }, 2.2)
         .to(
           portal,
           {
             left: cx,
-            top: cy,
-            width: fullDiag,
-            height: fullDiag,
-            duration: 0.42,
+            top: symCy,
+            width: symSize,
+            height: symSize,
+            duration: 0.34,
             ease: 'power3.inOut',
           },
           2.2
         )
-        .to([be, chosWrap], { opacity: 0, duration: 0.16, ease: 'power2.in' }, 2.22)
+        .to(symWhite, { scale: 1, opacity: 1, duration: 0.28, ease: 'power3.out' }, 2.34)
         .fromTo(
-          brand,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.24, ease: 'power2.out' },
-          2.36
-        )
-        .fromTo(withEl, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: 'power2.out' }, 2.36)
-        .fromTo(wm, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: 'power3.out' }, 2.4)
-        .fromTo(
-          ptr,
-          { x: -16, y: 12, rotation: -14, opacity: 0 },
-          { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.28, ease: 'back.out(1.6)' },
+          symLamp,
+          { opacity: 0, scale: 0.84, clipPath: 'circle(0% at 50% 50%)' },
+          { opacity: 1, scale: 1, clipPath: 'circle(75% at 50% 50%)', duration: 0.32, ease: 'power3.out' },
           2.44
-        );
+        )
+        .fromTo(brand, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' }, 2.52)
+        .fromTo(withEl, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.2, ease: 'power2.out' }, 2.52)
+        .fromTo(wm, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.26, ease: 'power3.out' }, 2.56);
 
-      // === SCENE 06 — SEAMLESS HERO TRANSFORMATION (2.82 -> 3.55s) ===
-      // Expose real #hero behind the full-screen crimson portal, cross-fade liquid sphere texture inside portal,
-      // then arc along a curved trajectory directly into #hero .hero__stage pixel-for-pixel.
-      tl.set(root, { backgroundColor: 'transparent' }, 2.82)
-        .to(brand, { opacity: 0, scale: 0.94, duration: 0.18, ease: 'power2.in' }, 2.8)
-        .to(portalImg, { opacity: 1, duration: 0.28, ease: 'power2.out' }, 2.82)
+      // === SCENE 06 — SEAMLESS HERO TRANSFORMATION (2.86 -> 3.60s) ===
+      // Symbol expands into crimson liquid-silk Hero sphere while the O-lamp satellite separates onto the orbit
+      tl.set(root, { backgroundColor: 'transparent' }, 2.86)
+        .to(brand, { opacity: 0, y: -12, duration: 0.2, ease: 'power2.in' }, 2.84)
+        .to([symWhite, symLamp], { scale: 0.2, opacity: 0, duration: 0.24, ease: 'power2.in' }, 2.86)
+        .to(portalImg, { opacity: 1, duration: 0.32, ease: 'power2.out' }, 2.88)
         .to(
           portal,
           {
             keyframes: [
               {
-                left: cx + (targetCx - cx) * 0.42 - vw * 0.04,
-                top: cy + (targetCy - cy) * 0.35 - vh * 0.06,
-                width: targetDiam * 1.48,
-                height: targetDiam * 1.48,
-                duration: 0.34,
-                ease: 'power2.in',
+                left: cx + (targetCx - cx) * 0.45 - vw * 0.04,
+                top: symCy + (targetCy - symCy) * 0.38 - vh * 0.04,
+                width: targetDiam * 1.12,
+                height: targetDiam * 1.12,
+                duration: 0.36,
+                ease: 'power2.inOut',
               },
               {
                 left: targetCx,
@@ -363,33 +366,62 @@ export default function Intro() {
               },
             ],
           },
-          2.84
+          2.88
+        )
+        // Satellite O-lamp separates from the expanding symbol and settles onto the orbital ring
+        .set(sat, { opacity: 1, left: cx, top: symCy, width: symSize * 0.72, height: symSize * 0.72 }, 2.88)
+        .to(
+          sat,
+          {
+            keyframes: [
+              {
+                left: cx + (moonCx - cx) * 0.52 + vw * 0.05,
+                top: Math.min(symCy, moonCy) - vh * 0.05,
+                width: moonSize * 1.08,
+                height: moonSize * 1.08,
+                duration: 0.36,
+                ease: 'power2.inOut',
+              },
+              {
+                left: moonCx,
+                top: moonCy,
+                width: moonSize,
+                height: moonSize,
+                duration: 0.34,
+                ease: 'power3.out',
+              },
+            ],
+          },
+          2.88
         );
 
-      // Simultaneous hero emergence around the travelling orb
+      // Simultaneous hero emergence around the travelling sphere & satellite
       if (heroGlyphs) {
-        tl.to(heroGlyphs, { yPercent: 0, opacity: 1, duration: 0.56, ease: 'power3.out' }, 2.94);
+        tl.to(heroGlyphs, { yPercent: 0, opacity: 1, letterSpacing: '-0.065em', duration: 0.56, ease: 'power3.out' }, 2.98);
+      }
+      if (heroEyebrow) {
+        tl.to(heroEyebrow, { y: 0, opacity: 1, duration: 0.42, ease: 'power3.out' }, 2.98);
       }
       if (heroLead) {
-        tl.to(heroLead, { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 3.0);
+        tl.to(heroLead, { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 3.04);
       }
       if (heroLink) {
-        tl.to(heroLink, { y: 0, opacity: 1, duration: 0.44, ease: 'power3.out' }, 3.09);
+        tl.to(heroLink, { y: 0, opacity: 1, duration: 0.44, ease: 'power3.out' }, 3.12);
       }
       if (navEl) {
-        tl.to(navEl, { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 3.02);
+        tl.to(navEl, { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' }, 3.06);
       }
       if (heroOrbit) {
-        tl.to(heroOrbit, { scale: 1, opacity: 1, duration: 0.45, ease: 'power2.out' }, 3.08);
+        tl.to(heroOrbit, { scale: 1, opacity: 1, duration: 0.45, ease: 'power2.out' }, 3.12);
       }
       if (heroMoon) {
-        tl.to(heroMoon, { scale: 1, opacity: 1, duration: 0.36, ease: 'back.out(1.8)' }, 3.16);
+        tl.set(heroMoon, { scale: 1, opacity: 1 }, 3.55);
       }
       // Exact pixel lock handoff: zero cut, zero texture reset
       if (heroStage) {
-        tl.set(heroStage, { opacity: 1 }, 3.5);
+        tl.set(heroStage, { opacity: 1 }, 3.55);
       }
-      tl.to(portal, { opacity: 0, duration: 0.08, ease: 'none' }, 3.52);
+      tl.to([portal, sat], { opacity: 0, duration: 0.08, ease: 'none' }, 3.57);
       tl.timeScale(0.75);
     };
 
@@ -457,6 +489,19 @@ export default function Intro() {
       <span ref={dotRef} className="intro__dot" />
 
       <div ref={portalRef} className="intro__portal">
+        <span ref={symWhiteRef} className="intro__sym-white" />
+        <svg
+          ref={symLampRef}
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="990 42 500 500"
+          className="intro__sym-lamp"
+          aria-hidden="true"
+        >
+          <g fill="#C50E0D">
+            <path d="M 1235.5 207 L 1241.5 207 L 1248 212.5 L 1250 218.5 Q 1248.25 219.25 1249 222.5 L 1245 228.5 L 1246 231 L 1248.5 231 L 1255.5 234 L 1266 243.5 L 1270 252 L 1273.5 252 L 1280 257.5 L 1281 261.5 L 1279.5 263 L 1197.5 263 Q 1195.5 262.5 1196 259.5 L 1201.5 253 L 1205.5 252 L 1207 250.5 Q 1210.58 241.08 1218.5 236 L 1225.5 232 L 1230.5 231 L 1232 229.5 L 1232 227.5 L 1230 225.5 L 1230 223.5 L 1228 220.5 L 1228 216.5 Q 1230.33 210.33 1235.5 207 Z " />
+            <path d="M 1127.5 246 L 1142.5 249 L 1152.5 255 L 1159 261.5 L 1164 271.5 L 1166.5 274 L 1175.5 273 L 1188.5 267 L 1288.5 267 L 1295.5 270 L 1306.5 270 L 1307.5 269 L 1314.5 268 L 1323.5 264 L 1325.5 264 L 1358.5 249 L 1380.5 249 L 1388.5 253 L 1391 255.5 Q 1391.75 257.75 1389.5 257 L 1388.5 258 L 1381.5 259 L 1372.5 263 L 1370.5 263 L 1360.5 269 L 1357.5 272 L 1356 272 L 1354.5 275 L 1326 302.5 L 1324.5 305 L 1304.5 323 L 1292.5 331 L 1278.5 338 L 1275.5 338 L 1269.5 341 L 1262.5 342 L 1260 344.5 Q 1261.75 345.42 1261 348 Q 1263.5 347.5 1264.5 350 L 1267.5 350 L 1273.5 353 L 1275.5 353 L 1284 358.5 Q 1283.25 360.75 1285.5 360 Q 1290 363 1292 368.5 L 1292 373.5 L 1290.5 375 L 1190.5 375 Q 1187.75 373.75 1189 368.5 L 1192 362 L 1193.5 362 L 1200.5 356 L 1211.5 351 L 1217.5 350 L 1220 347.5 L 1221 343.5 L 1219.5 342 L 1212.5 341 L 1209.5 339 L 1197.5 335 L 1185.5 328 L 1178.5 322 L 1176 322 Q 1176.75 325 1174.5 326 L 1170.5 327 L 1165.5 317 L 1157.5 315 L 1156.5 316 L 1148.5 317 L 1143.5 319 L 1129.5 319 L 1128.5 318 L 1121.5 317 L 1113.5 313 L 1099 299.5 L 1099 297.5 L 1095 290.5 Q 1096.25 285.75 1094 284.5 L 1094 273.5 L 1097 264.5 L 1101 258.5 L 1106.5 253 L 1113.5 249 L 1119.5 248 L 1120.5 247 L 1126.5 247 L 1127.5 246 Z M 1124 264 L 1120 266 L 1113 275 L 1113 288 L 1116 293 L 1122 298 L 1128 302 L 1131 303 L 1136 303 L 1137 304 L 1152 303 Q 1153 301 1158 302 L 1159 301 L 1153 291 L 1152 286 L 1145 273 Q 1141 268 1135 265 L 1132 264 L 1124 264 Z " />
+          </g>
+        </svg>
         <img
           ref={portalImgRef}
           className="intro__portal-img"
@@ -465,6 +510,10 @@ export default function Intro() {
           height="1200"
           alt=""
         />
+      </div>
+
+      <div ref={satRef} className="intro__sat">
+        <CliqoverSymbol className="intro__sat-svg" />
       </div>
 
       <div ref={brandRef} className="intro__brand">

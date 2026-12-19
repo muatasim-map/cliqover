@@ -8,7 +8,7 @@
 #showreel .showreel__title { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; margin: 0; }
 #showreel .showreel__line { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--font-1); font-size: clamp(34px, min(5.8vw, 9.2svh), 92px); font-weight: 800; line-height: 0.88; letter-spacing: -0.055em; will-change: transform, opacity; }
 #showreel .showreel__solid { display: block; color: var(--color-2); will-change: opacity; }
-#showreel .showreel__stroke { position: absolute; inset: 0; display: block; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-2) 72%, transparent); opacity: 0; will-change: opacity; }
+#showreel .showreel__stroke { position: absolute; inset: 0; display: block; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-2) 84%, transparent); opacity: 0; will-change: opacity; }
 
 /* 3D Perspective Stage & Nested Transform Wrappers (~84svh max with sleek edge-to-edge screen ratio) */
 #showreel .showreel__scene {
@@ -58,13 +58,14 @@
 #showreel .showreel__face--front {
   transform: translateZ(calc(var(--device-depth) / 2));
   padding: 3px;
-  background: linear-gradient(138deg, #4b4b53 0%, #29292D 24%, #18181C 68%, #2e2e34 100%);
+  background: linear-gradient(138deg, #5a5a64 0%, #2b2b30 22%, #151519 68%, #34343c 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(162, 162, 172, 0.2),
-    inset 0 0 0 1px #76767f,
-    inset 0 0 0 2px #18181C,
-    0 36px 94px rgba(0, 0, 0, 0.88);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(176, 176, 188, 0.24),
+    inset 0 0 0 1px #82828d,
+    inset 0 0 0 2px #16161a,
+    0 42px 104px rgba(0, 0, 0, 0.92),
+    0 0 56px rgba(255, 255, 255, 0.035);
 }
 #showreel .showreel__rim {
   position: absolute;

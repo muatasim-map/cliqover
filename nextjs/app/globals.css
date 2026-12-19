@@ -13,6 +13,7 @@
 @import "../styles/base.css";
 @import "../styles/cursor.css";
 @import "../styles/system.css";
+@import "../styles/living-ribbon.css";
 @import "../styles/sections/intro.css";
 @import "../styles/sections/navigation.css";
 @import "../styles/sections/hero.css";

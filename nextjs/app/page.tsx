@@ -7,6 +7,7 @@ import Work from '@/components/sections/Work';
 import Again from '@/components/sections/Again';
 import Showreel from '@/components/sections/Showreel';
 import Capabilities from '@/components/sections/Capabilities';
+import LivingRibbon from '@/components/ui/LivingRibbon';
 import Method from '@/components/sections/Method';
 import Contact from '@/components/sections/Contact';
 import Footer from '@/components/sections/Footer';
@@ -21,9 +22,12 @@ export default function Page() {
       <Navigation />
       <main id="main">
         <Hero />
-        <Statement />
-        <Capabilities />
-        <Work />
+        <div className="living-ribbon-band">
+          <LivingRibbon />
+          <Statement />
+          <Capabilities />
+          <Work />
+        </div>
         <Again />
         <Showreel />
         <Method />
