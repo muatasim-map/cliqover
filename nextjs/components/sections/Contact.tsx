@@ -11,10 +11,13 @@ const SOCIALS = [
 export default function Contact() {
   return (
     <section id="contact" data-8b-section="contact" aria-labelledby="contact-title" tabIndex={-1}>
-      <h2 className="m-text-3 contact__title" id="contact-title" style={{ '--len': '10' } as CSSProperties}>
-        <span className="contact__voice">Let&apos;s talk</span>
-        <span className="m-dot" aria-hidden="true" />
-      </h2>
+      <header className="contact__header">
+        <h2 className="m-text-3 contact__title" id="contact-title" style={{ '--len': '13' } as CSSProperties}>
+          <span className="contact__line"><span className="contact__voice">Let&apos;s make it</span></span>{' '}
+          <span className="contact__line contact__line--dark"><span className="contact__voice">happen<span className="m-dot">.</span></span></span>
+        </h2>
+        <p className="contact__lead">Whatever you&apos;re planning next, let&apos;s talk about it.</p>
+      </header>
       <ProjectEnquiry />
       <div className="contact__grid">
         <div className="contact__info">

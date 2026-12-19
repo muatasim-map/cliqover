@@ -1,29 +1,68 @@
-/* The homepage enquiry chapter and the direct contact links below it. */
+/* The enquiry chapter and direct contact links. */
 @layer template.sections {
 #contact {
+  --enquiry-red: #c50e0d;
+  --enquiry-ink: #0d0c11;
+  --enquiry-paper: #fff;
   position: relative;
-  padding: clamp(84px, 11vh, 128px) var(--space-1) clamp(36px, 7vh, 76px);
-  background: #f6f2eb;
-  color: var(--color-1);
+  padding: clamp(60px, 6.5vh, 88px) var(--space-1) clamp(36px, 7vh, 76px);
+  background: var(--enquiry-red);
+  color: var(--enquiry-paper);
 }
 #contact:focus { outline: none; }
-#contact .contact__title, #contact .contact__grid, #contact .enquiry {
-  max-width: 1640px;
+#contact :is(.contact__header, .contact__grid, .enquiry) {
+  max-width: 1520px;
   margin-inline: auto;
 }
-#contact .contact__title {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  border-bottom: 1px solid #cfc7bd;
-  padding-bottom: 13px;
-  font-size: clamp(22px, 2.4vw, 32px);
-  line-height: 1;
+#contact .contact__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(8px, 1.25vw, 20px);
+  margin-bottom: clamp(20px, 2.6vw, 40px);
 }
-#contact .contact__title .m-dot { width: .23em; height: .23em; }
-#contact .contact__grid { margin-top: clamp(24px, 5vh, 54px); border-top: 1px solid #cfc7bd; padding-top: 20px; }
+#contact .contact__title {
+  --contact-em: min(9.3vw, 139px);
+  margin: 0;
+  font-family: var(--font-1);
+  font-size: var(--contact-em);
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: .8;
+}
+#contact .contact__line {
+  display: block;
+  overflow: clip;
+  padding: .06em .1em .14em 0;
+}
+#contact .contact__line + .contact__line { margin-top: -.15em; }
+#contact .contact__voice { display: inline-block; }
+#contact .contact__line--dark { color: var(--enquiry-ink); }
+#contact .contact__title .m-dot {
+  display: inline;
+  margin: 0;
+  background: none;
+  color: inherit;
+}
+#contact .contact__lead {
+  max-width: 27ch;
+  margin: 0 0 .35em;
+  font-size: clamp(1rem, 1.5vw, 1.375rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+@media (max-width: 900px) {
+  #contact .contact__header { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #contact .contact__lead { margin-bottom: 0; }
+}
+#contact .contact__grid {
+  margin-top: clamp(24px, 5vh, 54px);
+  border-top: 1px solid rgb(255 255 255 / .44);
+  padding-top: 20px;
+}
 #contact .contact__info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 20px 36px; }
 #contact .contact__places, #contact .contact__socials { display: flex; flex-wrap: wrap; gap: 14px clamp(16px, 3vw, 44px); }
-#contact .contact__places dt { margin-bottom: 3px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-6); }
+#contact .contact__places dt { margin-bottom: 3px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
 #contact .contact__places dd, #contact .contact__socials { font-size: 14px; }
+#contact .contact__grid .m-link-2 { --color-3: var(--enquiry-paper); }
 }

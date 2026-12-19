@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GOALS, SERVICES, UNDECIDED, projectUrl, validEmail, validPhone } from '@/lib/enquiry';
+import { ENQUIRY_OPTIONS } from '@/lib/enquiry-services';
 
 const ALLOWED_SERVICES = new Set([
   'Digital Marketing',
@@ -11,6 +12,7 @@ const ALLOWED_SERVICES = new Set([
 ]);
 
 const CONFIGURATOR_SERVICES = new Set<string>(SERVICES.map(([service]) => service));
+const ENQUIRY_SERVICE_IDS = new Set<string>(ENQUIRY_OPTIONS.map(({ id }) => id));
 const PROJECT_GOALS = new Set<string>(GOALS.map(([goal]) => goal));
 const INVALID_LINE = /[\u0000-\u001f\u007f]/;
 const MIN_HUMAN_ELAPSED_MS = 1500;
@@ -74,6 +76,8 @@ export async function POST(req: NextRequest) {
   const honeypot = field('website');
   const startedAt = record.startedAt;
   const configurator = record.services !== undefined;
+  const enquiry = record.serviceIds !== undefined;
+  const flexible = enquiry || configurator;
   const selected = record.services;
   const goal = configurator ? field('goal') : '';
   const url = configurator ? field('url') : '';
@@ -99,21 +103,28 @@ export async function POST(req: NextRequest) {
   if (name.length < 2 || name.length > 120 || INVALID_LINE.test(name)) {
     return NextResponse.json({ error: 'Please enter your full name (2–120 characters).' }, { status: 400 });
   }
-  if ((!configurator || email) && !validEmail(email)) {
+  if ((!flexible || email) && !validEmail(email)) {
     return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
   }
   if (company.length > 140 || phone.length > 48 || INVALID_LINE.test(company) || INVALID_LINE.test(phone)) {
     return NextResponse.json({ error: 'Company or phone value is too long.' }, { status: 400 });
   }
-  if (configurator && ((!email && !phone) || (phone && !validPhone(phone)))) {
+  if (flexible && ((!email && !phone) || (phone && !validPhone(phone)))) {
     return badRequest('Provide a valid email address or phone number.');
   }
-  if (message.length > 4000 || (!configurator && message.length < 10) || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(message)) {
-    return badRequest(configurator ? 'Enter a project description of up to 4,000 characters.' : 'Please tell us a bit more about your project (10–4,000 characters).');
+  if (message.length > 4000 || (!flexible && message.length < 10) || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(message)) {
+    return badRequest(flexible ? 'Enter a project description of up to 4,000 characters.' : 'Please tell us a bit more about your project (10–4,000 characters).');
   }
 
   let service = field('service');
-  if (configurator) {
+  if (enquiry) {
+    const ids = record.serviceIds;
+    if (configurator || !Array.isArray(ids) || ids.length > ENQUIRY_OPTIONS.length ||
+      ids.some((id) => typeof id !== 'string' || !ENQUIRY_SERVICE_IDS.has(id)) || new Set(ids).size !== ids.length) {
+      return badRequest('Choose valid services. You can also leave them blank.');
+    }
+    service = ENQUIRY_OPTIONS.filter(({ id }) => ids.includes(id)).map(({ classification }) => classification).join(', ') || 'No services selected';
+  } else if (configurator) {
     if (!Array.isArray(selected) || !selected.length || selected.length > SERVICES.length ||
       selected.some((item) => typeof item !== 'string' || !CONFIGURATOR_SERVICES.has(item)) ||
       new Set(selected).size !== selected.length || (selected.includes(UNDECIDED) && selected.length > 1)) {

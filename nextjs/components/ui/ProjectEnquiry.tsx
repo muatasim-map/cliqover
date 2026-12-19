@@ -1,116 +1,116 @@
 'use client';
 
+import { ArrowUpRight, Check } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { GOALS, SERVICES, UNDECIDED, projectUrl, validEmail, validPhone } from '@/lib/enquiry';
+import { validEmail, validPhone } from '@/lib/enquiry';
+import { ENQUIRY_GUIDANCE, ENQUIRY_OPTIONS, ENQUIRY_SERVICES, type EnquiryOption } from '@/lib/enquiry-services';
 
-const emptyDraft = { services: [] as string[], goal: '', message: '', url: '', name: '', company: '', email: '', phone: '' };
-const steps = ['Services', 'Direction', 'Context', 'Contact'];
-const headings = [
-  <>What can we<br /> build <em>together?</em></>,
-  <>Where are you<br /> <em>headed?</em></>,
-  <>Every great idea<br /> starts <em>somewhere.</em></>,
-  <>Let’s make<br /> it <em>happen.</em></>,
-];
-const guidance = [
-  'Pick all the services that fit your project.',
-  'Choose the goal that comes closest to what you have in mind.',
-  'Share as much or as little as you like. You can continue with both fields blank.',
-  'Leave an email address or phone number so we can get back to you.',
-];
-
-function Icon({ path }: { path: string }) {
-  return <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>;
-}
+const iconPaths = {
+  PanelsTopLeft: 'M3 5h18v14H3z M3 9h18 M6 7h.1M8.5 7h.1 M7 13h4m-4 3h4m4-3h3v3h-3z',
+  Smartphone: 'M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5Z M10 5.5h4m-3 13h2m-4-8 3-1.5 3 1.5v3L12 15l-3-1.5z',
+  Target: 'M18.7 10a7.5 7.5 0 1 1-4.7-4.7 M15.5 11a4 4 0 1 1-2.5-2.5 M11.5 12.5 19 5m-4 0h4v4',
+  Search: 'M20 20l-4-4 M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z M7 13l2.5-2.5 2 1 2.5-3',
+  Sparkles: 'M11 3l2.2 5.8L19 11l-5.8 2.2L11 19l-2.2-5.8L3 11l5.8-2.2L11 3Z M19 3v4m-2-2h4m-1 10v5m-2.5-2.5h5',
+  MessageCircle: 'M3 4.5h14.5v10H9l-4 3v-3H3z M9 18h6l4 3v-3h2V9h-1 M6.5 9.5h.1m3.6 0h.1m3.6 0h.1',
+  ShoppingBag: 'M4 7h16l1 13H3L4 7Z M8.5 9V6a3.5 3.5 0 0 1 7 0v3 M8 14l2.5 2.5L16 12',
+  Fingerprint: 'M12 2.5 21.5 12 12 21.5 2.5 12 12 2.5Z M12 7v10m-5-5h10 M7.3 7.3l9.4 9.4m0-9.4-9.4 9.4',
+  MousePointer2: 'M12 19H4V4h16v6 M4 8h16M8 12h4m-4 3h2 M14 11l7 4-3 .8-.8 3.2-3.2-8Z',
+  CodeXml: 'M12 2.5 21 7l-9 4.5L3 7l9-4.5Z M3 11l9 4.5 9-4.5 M3 15l9 4.5 9-4.5',
+  Workflow: 'M3 5h5v5H3z M16 14h5v5h-5z M8 7.5h6a4 4 0 0 1 0 8H9m2.5-2.5L9 15.5l2.5 2.5 M17.5 4v3m-1.5-1.5h3',
+  Network: 'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4m-6 4v-4h12v4',
+  CircleHelp: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7m0 3.5h.1',
+} satisfies Record<EnquiryOption['icon'], string>;
+const fields = [
+  ['name', 'Full name', false, 'text', 'name', 120],
+  ['company', 'Company name', true, 'text', 'organization', 140],
+  ['email', 'Email address', false, 'email', 'email', 160],
+  ['phone', 'Phone / WhatsApp', false, 'tel', 'tel', 48],
+] as const;
+type ServiceId = EnquiryOption['id'];
 
 export default function ProjectEnquiry() {
-  const heading = useRef<HTMLHeadingElement>(null);
-  const focusStep = useRef(false);
-  const [draft, setDraft] = useState(emptyDraft);
-  const [step, setStep] = useState(0);
-  const [direction, setDirection] = useState<'forward' | 'back'>();
+  const [selected, setSelected] = useState<ServiceId[]>([]);
+  const [hovered, setHovered] = useState<ServiceId>();
+  const [focused, setFocused] = useState<ServiceId>();
   const [status, setStatus] = useState('');
+  const [invalidField, setInvalidField] = useState<string>();
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
   const busy = useRef(false);
   const started = useRef(0);
   const attempt = useRef<{ body: string; key: string } | null>(null);
 
   useEffect(() => {
-    const title = heading.current;
-    if (!focusStep.current || !title) return;
-    focusStep.current = false;
-    title.focus({ preventScroll: true });
-    const { top, bottom } = title.getBoundingClientRect();
-    if (top < 76 || bottom > window.innerHeight) title.scrollIntoView({ block: 'start' });
-  }, [step, sent]);
+    started.current = Date.now();
+  }, []);
 
-  function restart() {
-    setDraft(emptyDraft);
-    setSent(false);
-    started.current = 0;
-    attempt.current = null;
-    goTo(0);
+  function toggle(id: ServiceId) {
+    setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
-  function goTo(next: number, fromSummary = false) {
-    focusStep.current = true;
-    setDirection(next < step ? 'back' : 'forward');
-    setStatus('');
-    setEditing(fromSummary);
-    setStep(next);
+  function serviceButton(option: EnquiryOption, guidance = false) {
+    const size = guidance ? 22 : 30;
+    return (
+      <button key={option.id} type="button"
+        className={guidance ? 'enquiry__tile enquiry__guidance' : 'enquiry__tile'}
+        disabled={sending || sent} aria-pressed={selected.includes(option.id)}
+        data-selected={selected.includes(option.id)}
+        onClick={() => toggle(option.id)}
+        onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setFocused(option.id); }}
+        onBlur={() => setFocused(undefined)}
+        onPointerDown={() => setFocused(undefined)}
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(option.id); }}
+        onPointerMove={(event) => {
+          if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) setFocused(undefined);
+        }}
+        onPointerLeave={() => setHovered(undefined)}>
+        <span className="enquiry__icon">
+          <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+            <path d={iconPaths[option.icon]} />
+          </svg>
+        </span>
+        <span className="enquiry__tile-copy"><strong>{option.title}</strong>{option.label && <span>{option.label}</span>}</span>
+        <Check className="enquiry__check" size={17} strokeWidth={2.6} aria-hidden="true" />
+      </button>
+    );
   }
 
-  function selectService(service: string) {
-    setDraft((current) => {
-      const previous = current.services;
-      const services = previous.includes(service) ? previous.filter((item) => item !== service)
-        : service === UNDECIDED ? [service] : [...previous.filter((item) => item !== UNDECIDED), service];
-      return { ...current, services };
-    });
-    setStatus('');
-  }
-
-  async function proceed(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current || sent) return;
-    if (!started.current) started.current = Date.now();
     const form = event.currentTarget;
-    const error = (message: string, field?: string) => {
+    const data = new FormData(form);
+    const read = (key: string) => String(data.get(key) ?? '').trim();
+    const error = (message: string, field: string) => {
       setStatus(message);
-      if (field) form.querySelector<HTMLElement>('[name="' + field + '"]')?.focus();
+      setInvalidField(field);
+      const input = form.elements.namedItem(field);
+      if (input instanceof HTMLElement) input.focus();
     };
-    if (step === 0 && !draft.services.length) return error('Choose at least one service, or select Not Sure Yet.');
-    if (step === 1 && !draft.goal) return error('Choose a direction to continue.');
-    if (step === 2 && draft.url.trim() && !projectUrl(draft.url.trim())) {
-      return error('Enter a valid website address, such as example.com.', 'url');
-    }
-    if (step < 3) return goTo(editing ? 3 : step + 1);
-
-    const name = draft.name.trim();
-    const email = draft.email.trim();
-    const phone = draft.phone.trim();
-    if (name.length < 2 || /[\r\n]/.test(name)) return error('Enter your full name (at least two characters).', 'name');
+    const name = read('name');
+    const email = read('email');
+    const phone = read('phone');
+    if (name.length < 2) return error('Enter your full name (at least two characters).', 'name');
+    if (!email && !phone) return error('Add an email address or a phone number.', 'email');
     if (email && !validEmail(email)) return error('Enter a valid email address or clear the email field.', 'email');
     if (phone && !validPhone(phone)) return error('Enter a valid phone number or clear the phone field.', 'phone');
-    if (!email && !phone) return error('Add an email address or a phone number.', 'email');
 
-    const payload = {
-      ...draft, name, email, phone,
-      company: draft.company.trim(), url: draft.url.trim(), message: draft.message.trim(),
-      website: String(new FormData(form).get('website') ?? ''),
-      startedAt: started.current,
-    };
-    const body = JSON.stringify(payload);
+    const body = JSON.stringify({
+      name, email, phone, company: read('company'), message: read('message'),
+      serviceIds: ENQUIRY_OPTIONS.filter(({ id }) => selected.includes(id)).map(({ id }) => id),
+      website: read('website'), startedAt: started.current,
+    });
     if (attempt.current?.body !== body) {
       const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
-      const key = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
-      attempt.current = { body, key };
+      attempt.current = { body, key: hex.replace(/^(........)(....)(....)(....)(............)$/, '$1-$2-$3-$4-$5') };
     }
 
     busy.current = true;
     setSending(true);
     setStatus('');
+    setInvalidField(undefined);
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
@@ -123,7 +123,9 @@ export default function ProjectEnquiry() {
         setStatus(result?.error || 'We couldn’t send your enquiry. Try again or email info@cliqover.com.');
         return;
       }
-      focusStep.current = true;
+      form.reset();
+      setHovered(undefined);
+      setFocused(undefined);
       setSent(true);
     } catch {
       setStatus('We couldn’t confirm your enquiry. Try again or email info@cliqover.com.');
@@ -133,110 +135,71 @@ export default function ProjectEnquiry() {
     }
   }
 
+  useEffect(() => {
+    if (sent) heading.current?.focus();
+  }, [sent]);
+
+  const active = ENQUIRY_OPTIONS.find(({ id }) => id === (focused ?? hovered ?? selected.at(-1)));
+  const serviceSummary = ENQUIRY_OPTIONS.filter(({ id }) => selected.includes(id)).map(({ id, title }) => id === ENQUIRY_GUIDANCE.id ? 'Help me get started' : title);
+
   return (
-    <form className="enquiry enquiry__shell" id="project-enquiry" aria-labelledby="enquiry-title" noValidate onSubmit={proceed}>
-        <div className="enquiry__viewport">
-          {sent ? (
-            <section className="enquiry__success">
-              <div className="enquiry__seal"><Icon path="M7 16l6 6L26 9" /></div>
-              <h3 className="enquiry__title" id="enquiry-title" tabIndex={-1} ref={heading}>Enquiry <em>sent.</em></h3>
-              <p>Thanks for sharing your project. The Cliqover team will be in touch using the contact details you provided.</p>
-            </section>
-          ) : (
-            <div key={step} className="enquiry__spread" data-direction={direction}>
-              <div className="enquiry__intro">
-                <p className="enquiry__step"><span>0{step + 1}</span> / 04 &nbsp; {steps[step]}</p>
-                <h3 className="enquiry__title" id="enquiry-title" tabIndex={-1} ref={heading}>{headings[step]}</h3>
-                <p>{guidance[step]}</p>
-              </div>
-              {step < 2 && (
-                <div className={'enquiry__choices enquiry__choices--' + (step === 0 ? 'services' : 'goals')} role="group" aria-labelledby="enquiry-title">
-                  {(step === 0 ? SERVICES : GOALS).map(([title, description, path]) => {
-                    const selected = step === 0 ? draft.services.includes(title) : draft.goal === title;
-                    return (
-                      <label className="enquiry__tile" key={title} data-selected={selected}>
-                        <input type={step === 0 ? 'checkbox' : 'radio'} name={step === 0 ? 'services' : 'goal'}
-                          checked={selected} onChange={() => {
-                            if (step === 0) selectService(title);
-                            else {
-                              setDraft({ ...draft, goal: title });
-                              setStatus('');
-                            }
-                          }} />
-                        <Icon path={path} />
-                        <span className="enquiry__indicator" aria-hidden="true" />
-                        <span className="enquiry__tile-copy"><strong>{title}</strong><span>{description}</span></span>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-              {step === 2 && (
-                <div className="enquiry__context">
-                  <label>Project description <small>Optional</small>
-                    <textarea className="m-field" name="message" rows={6} maxLength={4000} placeholder="What sparked the idea? Tell us what you’d like to make possible."
-                      value={draft.message} onChange={(event) => setDraft({ ...draft, message: event.target.value })} />
-                  </label>
-                  <label>Existing website or application URL <small>Optional</small>
-                    <input className="m-field" name="url" inputMode="url" maxLength={2048} placeholder="example.com" value={draft.url}
-                      onChange={(event) => setDraft({ ...draft, url: event.target.value })} />
-                  </label>
-                </div>
-              )}
-              {step === 3 && (
-                <div className="enquiry__final">
-                  <div className="enquiry__fields">
-                    {([
-                      ['name', 'Full name', 'Required', 'text', 'name', 120],
-                      ['company', 'Company name', 'Optional', 'text', 'organization', 140],
-                      ['email', 'Email address', '', 'email', 'email', 160],
-                      ['phone', 'Phone / WhatsApp', '', 'tel', 'tel', 48],
-                    ] as const).map(([field, label, note, type, autocomplete, max]) => (
-                      <label key={field}>{label} {note && <small>{note}</small>}
-                        <input className="m-field" name={field} type={type} autoComplete={autocomplete} maxLength={max} required={field === 'name'}
-                          readOnly={sending} value={draft[field]} onChange={(event) => setDraft({ ...draft, [field]: event.target.value })} />
-                      </label>
-                    ))}
-                  </div>
-                  <div className="enquiry__summary">
-                    <h4>Project summary</h4>
-                    {([
-                      ['Services', SERVICES.filter(([service]) => draft.services.includes(service)).map(([service]) => service).join(', ')],
-                      ['Direction', draft.goal],
-                      ['Context', [draft.message.trim(), draft.url.trim()].filter(Boolean).join('\n') || 'Nothing added yet'],
-                    ] as const).map(([label, value], index) => (
-                      <div className="enquiry__summary-row" key={label}>
-                        <strong>{label}</strong><p>{value}</p>
-                        <button type="button" disabled={sending} aria-label={'Edit ' + label.toLowerCase()} onClick={() => goTo(index, true)}>Edit</button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+    <div className="enquiry">
+      <section className="m-surface enquiry__selector" aria-labelledby="enquiry-title">
+        <h3 className="enquiry__title" id="enquiry-title">What would you like to do?</h3>
+        <p className="enquiry__lead">Select what you&apos;d like to achieve.</p>
+        <div className="enquiry__choices" role="group" aria-labelledby="enquiry-title">
+          {ENQUIRY_SERVICES.map((option) => serviceButton(option))}
+        </div>
+        {serviceButton(ENQUIRY_GUIDANCE, true)}
+        <div className="enquiry__context" aria-live="polite">
+          <p key={active?.id ?? 'neutral'}>{active?.description ?? 'Pick as many as you like, or go straight to the form.'}</p>
+        </div>
+      </section>
+
+      <form className="m-surface contact__form enquiry__form" aria-labelledby="enquiry-form-title" aria-busy={sending} onSubmit={submit} noValidate>
+        <h3 className="enquiry__title" id="enquiry-form-title" tabIndex={-1} ref={heading}>{sent ? 'Enquiry sent.' : 'Tell us about yourself.'}</h3>
+        {sent ? (
+          <>
+            <p className="enquiry__lead">Thanks for getting in touch. We’ll reply using the contact details you provided.</p>
+            <button type="button" className="m-btn enquiry__primary" onClick={() => {
+              setSelected([]);
+              setSent(false);
+              started.current = Date.now();
+              attempt.current = null;
+              heading.current?.focus();
+            }}><span className="m-btn__label">Start another enquiry</span><ArrowUpRight aria-hidden="true" size={22} /></button>
+          </>
+        ) : (
+          <>
+            <p className="enquiry__lead">No technical knowledge needed.</p>
+            <div className="enquiry__fields">
+              {fields.map(([field, label, optional, type, autocomplete, max]) => (
+                <label key={field} className="enquiry__field">{label} {optional && <small>(optional)</small>}
+                  <input className="m-field" name={field} type={type} autoComplete={autocomplete} maxLength={max}
+                    required={field === 'name'} readOnly={sending} aria-invalid={invalidField === field || undefined}
+                    onChange={() => { if (invalidField === field) { setInvalidField(undefined); setStatus(''); } }}
+                    aria-describedby={invalidField === field ? 'enquiry-status' : field === 'email' || field === 'phone' ? 'enquiry-contact-hint' : undefined} />
+                </label>
+              ))}
+              <p className="enquiry__hint" id="enquiry-contact-hint">Add an email address or a phone number so we can reply.</p>
+              <label className="enquiry__field">Anything else we should know? <small>(optional)</small>
+                <textarea className="m-field" name="message" rows={3} maxLength={4000} readOnly={sending} />
+              </label>
             </div>
-          )}
-        </div>
-
-        <div className="enquiry__trap" aria-hidden="true">
-          <label>Leave this empty<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
-        </div>
-
-        <footer className="enquiry__footer">
-          <div className="enquiry__progress" role="progressbar" aria-label="Enquiry progress" aria-valuemin={0} aria-valuemax={4} aria-valuenow={sent ? 4 : step + 1} aria-valuetext={sent ? 'Enquiry sent' : 'Step ' + (step + 1) + ' of 4: ' + steps[step]}>
-            {steps.map((label, index) => <span key={label} data-reached={sent || index <= step} />)}
-          </div>
-          <p className="enquiry__status" role="status">{sending ? 'Sending your enquiry…' : status}</p>
-          <div className="enquiry__actions">
-            {sent ? <button type="button" className="m-btn enquiry__primary" onClick={restart}>Start another enquiry <span aria-hidden="true">↗</span></button> : (
-              <>
-                {step > 0 && <button className="enquiry__back" type="button" disabled={sending} onClick={() => goTo(step - 1)}><span aria-hidden="true">←</span> Back</button>}
-                <button className="m-btn enquiry__primary" type="submit" disabled={sending}>
-                  <span className="m-btn__label">{sending ? 'Sending…' : step === 3 ? 'Send enquiry' : editing ? 'Save and review' : 'Continue'}</span><span aria-hidden="true">↗</span>
-                </button>
-              </>
-            )}
-          </div>
-        </footer>
-    </form>
+            <div className="enquiry__summary">
+              <strong>Selected services</strong>
+              <p>{serviceSummary.length ? serviceSummary.join(' · ') : 'None selected (optional)'}</p>
+            </div>
+            <div hidden><label>Leave this empty<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></div>
+            <div className="enquiry__actions">
+              <button className="m-btn enquiry__primary" type="submit" disabled={sending}>
+                <span className="m-btn__label">{sending ? 'Sending…' : 'Let’s get started.'}</span><ArrowUpRight aria-hidden="true" size={22} />
+              </button>
+              <p className="contact__status enquiry__status" id="enquiry-status" role="status">{status}</p>
+            </div>
+          </>
+        )}
+      </form>
+    </div>
   );
 }

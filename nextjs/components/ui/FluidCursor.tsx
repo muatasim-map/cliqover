@@ -175,9 +175,10 @@ export default function FluidCursor() {
         return;
       }
 
-      // Keep the cursor visible over crimson controls and selected enquiry tiles.
+      // Keep the cursor visible over crimson controls and the contact background.
+      const onContactBackground = target.closest('#contact') && !target.closest('.enquiry');
       const onRedSurface = Boolean(
-        target.closest('.m-btn, .footer__backtop, .showreel__ctrl[data-active="true"], .footer__aperture, .hero__aperture, .enquiry__tile[data-selected="true"]')
+        onContactBackground || target.closest('.m-btn, .footer__backtop, .showreel__ctrl[data-active="true"], .footer__aperture, .hero__aperture')
       );
       applyContrast(onRedSurface ? 'white' : 'red');
 
