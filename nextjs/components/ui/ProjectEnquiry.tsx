@@ -37,12 +37,28 @@ export default function ProjectEnquiry() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const messageField = useRef<HTMLTextAreaElement>(null);
   const busy = useRef(false);
   const started = useRef(0);
   const attempt = useRef<{ body: string; key: string } | null>(null);
 
   useEffect(() => {
     started.current = Date.now();
+    const prefill = (message: unknown) => {
+      const field = messageField.current;
+      if (!field || field.readOnly || typeof message !== 'string' || !message || field.value.includes(message)) return;
+      field.value = [field.value.trim(), message].filter(Boolean).join('\n\n').slice(0, field.maxLength);
+    };
+    const receive = (event: Event) => prefill((event as CustomEvent<unknown>).detail);
+    try {
+      const saved = sessionStorage.getItem('cliqover:labs-enquiry');
+      if (saved) {
+        sessionStorage.removeItem('cliqover:labs-enquiry');
+        prefill(saved);
+      }
+    } catch {}
+    window.addEventListener('cliqover:labs-enquiry', receive);
+    return () => window.removeEventListener('cliqover:labs-enquiry', receive);
   }, []);
 
   function toggle(id: ServiceId) {
@@ -183,7 +199,7 @@ export default function ProjectEnquiry() {
               ))}
               <p className="enquiry__hint" id="enquiry-contact-hint">Add an email address or a phone number so we can reply.</p>
               <label className="enquiry__field">Anything else we should know? <small>(optional)</small>
-                <textarea className="m-field" name="message" rows={3} maxLength={4000} readOnly={sending} />
+                <textarea ref={messageField} className="m-field" name="message" rows={3} maxLength={4000} readOnly={sending} />
               </label>
             </div>
             <div className="enquiry__summary">

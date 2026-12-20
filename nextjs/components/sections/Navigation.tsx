@@ -15,6 +15,7 @@ const SECTION_THEME: Record<string, LogoTheme> = {
   statement: 'light',
   capabilities: 'dark',
   work: 'dark',
+  labs: 'dark',
   again: 'dark',
   showreel: 'dark',
   method: 'light',

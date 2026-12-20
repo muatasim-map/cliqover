@@ -68,7 +68,7 @@ export const metadata: Metadata = {
 // Runs before the first paint, as in the HTML version: scroll motion is switched on only where the browser has
 // CSS scroll-driven animations and the visitor has not asked for reduced motion. The CSS reads html[data-8b-live].
 const motionGate = "if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.supports('animation-timeline: view()')) document.documentElement.setAttribute('data-8b-live', '');";
-const introGate = "try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&window.scrollY<40&&!sessionStorage.getItem('cliqover_intro_seen')){document.documentElement.setAttribute('data-intro','active')}else{document.documentElement.setAttribute('data-intro','done')}}catch(e){document.documentElement.setAttribute('data-intro','done')}";
+const introGate = "try{if(location.pathname==='/'&&matchMedia('(prefers-reduced-motion: no-preference)').matches&&window.scrollY<40&&!sessionStorage.getItem('cliqover_intro_seen')){document.documentElement.setAttribute('data-intro','active')}else{document.documentElement.setAttribute('data-intro','done')}}catch(e){document.documentElement.setAttribute('data-intro','done')}";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

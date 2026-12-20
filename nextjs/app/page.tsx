@@ -4,6 +4,7 @@ import Navigation from '@/components/sections/Navigation';
 import Hero from '@/components/sections/Hero';
 import Statement from '@/components/sections/Statement';
 import Work from '@/components/sections/Work';
+import Labs from '@/components/sections/Labs';
 import Again from '@/components/sections/Again';
 import Showreel from '@/components/sections/Showreel';
 import Capabilities from '@/components/sections/Capabilities';
@@ -28,6 +29,7 @@ export default function Page() {
           <Capabilities />
           <Work />
         </div>
+        <Labs />
         <Again />
         <Showreel />
         <Method />

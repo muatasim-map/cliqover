@@ -5,3 +5,4 @@ next-env.d.ts
 *.tsbuildinfo
 .checks/shots*/
 .checks/*.txt
+.env.local

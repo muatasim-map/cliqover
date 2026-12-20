@@ -1,0 +1,121 @@
+@layer template.sections {
+  .artwork {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 300px;
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius-1);
+    background: radial-gradient(ellipse at 52% 52%, #391014, transparent 63%), var(--color-1);
+    --orbit-duration: 24s;
+  }
+  .artwork[data-active=true] { --orbit-duration: 6s; }
+  .artwork[data-embedded=true] {
+    min-height: 0;
+    border-radius: 0;
+    background: radial-gradient(ellipse at 50% 51%, #451519 0, #231013 36%, transparent 69%);
+  }
+  .artwork[data-embedded=true]::before {
+    content: '';
+    position: absolute;
+    width: 76%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 29px, #ffffff0a 30px, transparent 31px 33px);
+    mask-image: radial-gradient(circle, transparent 22%, black 57%, transparent 73%);
+  }
+  .sphere {
+    width: 52%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 23%, transparent 22%, #0d0c1160 63%, #0d0c11 99%), url('/images/hero-sphere.jpg') center / cover;
+    box-shadow: 0 0 44px #c50e0d52;
+    animation: turn 18s ease-in-out infinite alternate;
+  }
+  .artwork[data-embedded=true] .sphere {
+    position: relative;
+    overflow: hidden;
+    width: 48%;
+    background: #3d0b0e;
+    box-shadow: 0 0 48px #ad191b45, 0 22px 36px #0009;
+    animation: none;
+  }
+  .artwork[data-embedded=true] .sphere::before,
+  .artwork[data-embedded=true] .sphere::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .artwork[data-embedded=true] .sphere::before {
+    background: url('/images/hero-sphere.jpg') center / cover;
+    animation: texture-drift 22s ease-in-out infinite alternate;
+  }
+  .artwork[data-embedded=true] .sphere::after {
+    background: radial-gradient(circle at 33% 23%, #ffd7cf4d, transparent 36%), radial-gradient(circle at 34% 29%, transparent 17%, #23060d40 48%, #10060dd9 81%, #0c070d 100%);
+    box-shadow: inset 1px 2px 4px #ff9b8059, inset 0 -12px 28px #15020796;
+  }
+  .orbit {
+    position: absolute;
+    width: 76%;
+    aspect-ratio: 1;
+    border: 1px solid #ffffff36;
+    border-radius: 50%;
+    transform: rotate(-24deg) scaleY(.52);
+  }
+  .orbit:nth-child(2) {
+    width: 88%;
+    transform: rotate(25deg) scaleY(.58);
+    border-color: #e54d4955;
+    z-index: -1;
+  }
+  .orbit span { position: absolute; inset: 0; animation: orbit var(--orbit-duration) linear infinite; }
+  .orbit:nth-child(2) span { animation-direction: reverse; }
+  .artwork[data-embedded=true] .orbit {
+    width: 81%;
+    z-index: 1;
+    border-color: #ff655549;
+    transform: rotate(-29deg) scaleY(.47);
+    clip-path: inset(48% -5% -12%);
+  }
+  .artwork[data-embedded=true] .orbit:nth-child(2) {
+    width: 85%;
+    z-index: 0;
+    border-color: #cb625b52;
+    transform: rotate(29deg) scaleY(.55);
+    clip-path: none;
+  }
+  .artwork[data-embedded=true] .orbit span::before {
+    width: 6px;
+    background: #ffc0ab;
+    box-shadow: 0 0 9px 2px #ff4c3eac;
+  }
+  .orbit span::before {
+    position: absolute;
+    top: 49%;
+    left: -4px;
+    width: 8px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ff514e;
+    box-shadow: 0 0 14px #ff514e;
+    content: '';
+  }
+  .scan { display: none; }
+  .artwork[data-active=true] .scan {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 47%, #ff514e24 50%, transparent 53%);
+    animation: sweep 2.6s linear infinite;
+  }
+  @keyframes orbit { to { transform: rotate(1turn); } }
+  @keyframes turn { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  @keyframes texture-drift { from { transform: scale(1.1) rotate(-12deg); } to { transform: scale(1.18) rotate(12deg); } }
+  @keyframes sweep { from { transform: translateY(-50%); } to { transform: translateY(50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .sphere, .orbit span, .artwork[data-active=true] .scan, .artwork[data-embedded=true] .sphere::before { animation: none; }
+  }
+}
