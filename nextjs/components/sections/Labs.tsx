@@ -43,7 +43,7 @@ export default function Labs() {
       </header>
       )}
 
-      <LabsDashboard key={report?.auditId ?? 'awaiting'} report={report} scanning={Boolean(scanning)} />
+      {report && <LabsDashboard key={report.auditId} report={report} scanning={false} />}
       </>} />
     </div>
   </section>;

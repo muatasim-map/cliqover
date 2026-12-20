@@ -212,6 +212,15 @@
 .scoreMeta dd { margin: 2px 0 0; font: 750 1.55rem/1.15 var(--font-1); font-variant-numeric: tabular-nums; }
 .reportModules { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); gap: 6px; padding: 0; list-style: none; margin: 0; }
 .reportModules li { display: grid; align-content: start; gap: 5px; border: 1px solid var(--line); padding: 9px; font-size: .8rem; }
+.moduleIcon {
+  box-sizing: content-box;
+  padding: 5px;
+  margin-bottom: 2px;
+  border: 1px solid #d7595440;
+  border-radius: 5px;
+  background: #d7595414;
+  color: #d75954;
+}
 .reportModules li span { display: flex; align-items: center; gap: 6px; color: inherit; }
 .reportModules i { width: 6px; aspect-ratio: 1; border-radius: 50%; background: #8c8490; }
 .reportModules [data-status=passed] i { background: #62b991; }

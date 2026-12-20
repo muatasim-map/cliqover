@@ -1,6 +1,32 @@
 import { useState } from 'react';
+import {
+  Accessibility, Activity, ChartNoAxesColumnIncreasing, CodeXml, FileSearch, FileText,
+  Globe2, ImageIcon, LayoutTemplate, MapPin, MessageSquare, Network, ScanLine,
+  Search, Settings2, Share2, ShieldCheck, Sparkles, Unlink, type LucideIcon,
+} from 'lucide-react';
 import { label, measure, type Category, type Check, type Report } from '@/lib/labs/contract';
 import s from './terminal.module.css';
+
+const moduleIcons: Partial<Record<string, LucideIcon>> = {
+  seo_foundations: Search,
+  ai_search_readiness: Sparkles,
+  speed_performance: Activity,
+  visual_uiux: LayoutTemplate,
+  content_intelligence: FileText,
+  accessibility_intelligence: Accessibility,
+  security_trust: ShieldCheck,
+  social_media_readiness: Share2,
+  marketing_tracking: ChartNoAxesColumnIncreasing,
+  customer_contact: MessageSquare,
+  sitemap_health: Network,
+  search_indexing: FileSearch,
+  structured_data: CodeXml,
+  broken_links: Unlink,
+  image_optimization: ImageIcon,
+  website_configuration: Settings2,
+  gcc_localization: MapPin,
+  international_readiness: Globe2,
+};
 
 const point = (i: number, n: number, radius: number) => {
   const angle = 2 * Math.PI * i / n - Math.PI / 2;
@@ -49,10 +75,15 @@ export function Finding({ check }: { check: Check }) {
 }
 
 export function ModuleRows({ modules }: { modules: Report['modules'] }) {
-  return modules.length ? <ul className={s.reportModules}>{modules.map(m => <li key={m.id} data-status={m.status}>
-    <strong>{m.name}</strong><span><i aria-hidden="true" />{label(m.status)}</span>
-    <span>{typeof m.assessedCount === 'number' && typeof m.checksCount === 'number' ? m.assessedCount + '/' + m.checksCount : '—'}</span>
-  </li>)}</ul> : <p>No module updates received.</p>;
+  return modules.length ? <ul className={s.reportModules}>{modules.map(m => {
+    const Icon = Object.hasOwn(moduleIcons, m.id) ? moduleIcons[m.id] ?? ScanLine : ScanLine;
+    return <li key={m.id} data-status={m.status}>
+      <Icon className={s.moduleIcon} aria-hidden="true" size={18} strokeWidth={1.7} />
+      <strong>{m.name}</strong>
+      <span><i aria-hidden="true" />{label(m.status)}</span>
+      <span>{typeof m.assessedCount === 'number' && typeof m.checksCount === 'number' ? m.assessedCount + '/' + m.checksCount : '—'}</span>
+    </li>;
+  })}</ul> : <p>No module updates received.</p>;
 }
 
 export function auditEnquiryMessage(report: Report) {
