@@ -66,6 +66,7 @@ export default function Method() {
   const numFillRef = useRef<HTMLSpanElement>(null);
   const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  const [dialActive, setDialActive] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
   const prevDirectionRef = useRef(1);
@@ -82,6 +83,7 @@ export default function Method() {
       const arm = armRef.current;
       if (!section || !pin || !vertical || !arc || !arm) return;
 
+      setDialActive(true);
       const stations = gsap.utils.toArray<HTMLElement>('.method__station', section);
 
       // Masked vertical heading reveal on entry
@@ -168,7 +170,8 @@ export default function Method() {
           const desc = nextEl.querySelector('.method__desc');
           const counter = nextEl.querySelector('.method__counter');
 
-          gsap.set(nextEl, { autoAlpha: 1, delay: 0.1 });
+          gsap.killTweensOf(nextEl);
+          gsap.set(nextEl, { autoAlpha: 1 });
           gsap.fromTo(
             counter,
             { yPercent: travel * 40, opacity: 0 },
@@ -192,9 +195,9 @@ export default function Method() {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=320%',
+          end: '+=245%',
           pin: pin,
-          scrub: 0.65,
+          scrub: 0.35,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -247,6 +250,11 @@ export default function Method() {
           <div className="method__orbit-wrap">
             <div className="method__ring">
               <svg className="method__svg" viewBox="0 0 400 400" aria-hidden="true">
+                <g className="method__dial-marks" stroke="currentColor" opacity=".32">
+                  {Array.from({ length: 60 }, (_, tick) => (
+                    <path key={tick} d={tick % 5 === 0 ? 'M200 39v9' : 'M200 39v3'} transform={`rotate(${tick * 6} 200 200)`} />
+                  ))}
+                </g>
                 <circle className="method__track-inner" cx="200" cy="200" r="142" />
                 <circle className="method__track" cx="200" cy="200" r="170" />
                 <circle
@@ -298,7 +306,7 @@ export default function Method() {
                     stageRefs.current[idx] = el;
                   }}
                   className="method__stage-item"
-                  aria-hidden={!isActive}
+                  aria-hidden={dialActive && !isActive}
                 >
                   <span className="method__counter">
                     <strong>{stage.num}</strong> / 04 <span className="method__discipline">· {stage.discipline}</span>

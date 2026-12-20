@@ -168,7 +168,7 @@ export default function FluidCursor() {
     };
 
     const resolveTarget = (target: EventTarget | null) => {
-      if (!(target instanceof HTMLElement)) {
+      if (!(target instanceof Element)) {
         magneticTarget = null;
         applyContrast('red');
         setMode('default');
@@ -334,7 +334,7 @@ export default function FluidCursor() {
       // Short restrained radial micro-burst
       gsap.killTweensOf(burst);
       gsap.set(burst, { x: posX, y: posY, scale: 0.5, opacity: 0.65 });
-      gsap.to(burst, { scale: 2.9, opacity: 0, duration: 0.36, ease: 'power2.out' });
+      gsap.to(burst, { scale: 1.9, opacity: 0, duration: 0.26, ease: 'power2.out' });
 
       // Update Play/Pause label immediately on video click
       if (e.target instanceof HTMLVideoElement && e.target.classList.contains('showreel__video')) {
@@ -359,7 +359,7 @@ export default function FluidCursor() {
       if (!hasMoved) return;
 
       const dt = Math.min(deltaMs, 48) / 1000;
-      const follow = 1 - Math.exp(-22 * dt);
+      const follow = 1 - Math.exp(-31 * dt);
 
       const prevX = posX;
       const prevY = posY;

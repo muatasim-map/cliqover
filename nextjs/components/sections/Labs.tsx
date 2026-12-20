@@ -35,7 +35,7 @@ export default function Labs() {
           </form>
           {error ? <p className={s.formError} id="home-labs-feedback" role="alert">{error}</p>
             : cancelled ? <p className={s.formHint} role="status">Scan cancelled. You can edit the address or try again.</p>
-            : <p className={s.formHint} id="home-labs-hint">Enter a public website. No sign-up required.</p>}
+            : <p className={s.formHint} id="home-labs-hint">Public website · ~20–40 seconds · No sign-up required</p>}
         </div>
         <div className={s.art} aria-hidden="true">
           <LabsArtwork embedded />

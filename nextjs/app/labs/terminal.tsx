@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Globe2 } from 'lucide-react';
 import LabsArtwork from '@/components/ui/LabsArtwork';
-import { asReport, label, object, type AuditStage, type AuditTelemetry, type Report } from '@/lib/labs/contract';
+import { asReport, label, object, type AuditFeedEntry, type AuditModuleProgress, type AuditStage, type AuditTelemetry, type Report } from '@/lib/labs/contract';
 import { AuditReport } from './report';
 import ScanConsole from './scan-console';
 import s from './terminal.module.css';
@@ -22,12 +23,18 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<Report>();
   const [stages, setStages] = useState<AuditStage[]>([]);
+  const [modules, setModules] = useState<AuditModuleProgress[]>([]);
+  const [feed, setFeed] = useState<AuditFeedEntry[]>([]);
   const [telemetry, setTelemetry] = useState<AuditTelemetry>({});
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState('');
   const [cancelled, setCancelled] = useState(false);
   const current = useRef<AbortController | null>(null);
   const entry = useRef<HTMLInputElement>(null);
+  const scanStartRef = useRef(0);
+  const lastCompletedRef = useRef(0);
+  const lastChecksRef = useRef(0);
+  const lastFeedKeyRef = useRef('');
 
   useEffect(() => {
     if (!busy) return;
@@ -59,9 +66,33 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
     setCancelled(false);
     setSeconds(0);
     setStages([]);
+    setModules([]);
+    setFeed([]);
     setTelemetry({});
+    scanStartRef.current = Date.now();
+    lastCompletedRef.current = 0;
+    lastChecksRef.current = 0;
+    lastFeedKeyRef.current = '';
     let result: Report | undefined;
     let streamFailure = false;
+
+    const pushFeed = (id: string, text: string, status: AuditFeedEntry['status']) => {
+      const clean = text.trim();
+      if (!clean) return;
+      const dedupeKey = `${id}:${status}:${clean}`;
+      if (lastFeedKeyRef.current === dedupeKey) return;
+      lastFeedKeyRef.current = dedupeKey;
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - scanStartRef.current) / 1000));
+      setFeed(previous => [...previous, { id: `${dedupeKey}:${previous.length}`, text: clean, status, elapsedSec }].slice(-14));
+    };
+
+    const statusTone = (status: string): AuditFeedEntry['status'] => {
+      if (['completed', 'complete', 'passed'].includes(status)) return 'complete';
+      if (['started', 'running', 'in_progress'].includes(status)) return 'active';
+      if (['warning', 'partial', 'partially_assessed', 'limited'].includes(status)) return 'warning';
+      if (['unavailable', 'failed', 'error'].includes(status)) return 'unavailable';
+      return 'info';
+    };
 
     function receive(value: unknown) {
       const packet = object(value);
@@ -74,18 +105,98 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
         streamFailure = true;
         throw new Error('The diagnostic service could not complete this assessment.');
       }
-      const { stage, label: title, status, completedModules, totalModules, partialChecksCount } = packet;
-      if ((type === 'stage' || type === 'partial') && typeof stage === 'string' && typeof status === 'string') {
-        const update = { id: stage, title: typeof title === 'string' ? title : label(stage), status };
+
+      const stage = packet.stage ?? data.stage;
+      const rawTitle = packet.label ?? data.label ?? packet.title ?? data.title;
+      const status = packet.status ?? data.status;
+      const completedModules = packet.completedModules ?? data.completedModules;
+      const totalModules = packet.totalModules ?? data.totalModules;
+      const partialChecksCount = packet.partialChecksCount ?? data.partialChecksCount;
+      const detailText = [packet.message, packet.summary, packet.detail, packet.observation, data.message, data.summary, data.detail]
+        .find(item => typeof item === 'string' && item.trim().length > 0) as string | undefined;
+
+      // Capture genuine module-level progress arrays or individual module updates if streamed
+      const rawModules = Array.isArray(packet.modules) ? packet.modules : Array.isArray(data.modules) ? data.modules : null;
+      if (rawModules) {
+        const parsed: AuditModuleProgress[] = rawModules.flatMap(item => {
+          const m = object(item);
+          if (typeof m.id !== 'string' || typeof m.status !== 'string') return [];
+          return [{
+            id: m.id,
+            name: typeof m.name === 'string' ? m.name : label(m.id),
+            group: typeof m.categoryId === 'string' ? label(m.categoryId) : typeof m.group === 'string' ? m.group : undefined,
+            status: m.status,
+            assessedCount: typeof m.assessedCount === 'number' ? m.assessedCount : undefined,
+            checksCount: typeof m.checksCount === 'number' ? m.checksCount : undefined,
+          }];
+        });
+        if (parsed.length) setModules(parsed);
+      }
+
+      const moduleId = packet.moduleId ?? data.moduleId;
+      if (typeof moduleId === 'string' && typeof status === 'string') {
+        const modName = typeof packet.moduleName === 'string' ? packet.moduleName : typeof rawTitle === 'string' ? rawTitle : label(moduleId);
+        const modGroup = typeof packet.categoryId === 'string' ? label(packet.categoryId) : typeof stage === 'string' ? label(stage) : undefined;
+        setModules(previous => {
+          const next: AuditModuleProgress = {
+            id: moduleId,
+            name: modName,
+            group: modGroup,
+            status,
+            assessedCount: typeof packet.assessedCount === 'number' ? packet.assessedCount : undefined,
+            checksCount: typeof packet.checksCount === 'number' ? packet.checksCount : undefined,
+          };
+          return previous.some(item => item.id === moduleId)
+            ? previous.map(item => item.id === moduleId ? { ...item, ...next } : item)
+            : [...previous, next];
+        });
+      }
+
+      if ((type === 'stage' || type === 'partial' || type === 'module') && typeof stage === 'string' && typeof status === 'string') {
+        const friendlyTitle = typeof rawTitle === 'string' ? rawTitle : label(stage);
+        const update: AuditStage = {
+          id: stage,
+          title: friendlyTitle,
+          status,
+          detail: detailText,
+        };
         setStages(previous => previous.some(item => item.id === stage)
           ? previous.map(item => item.id === stage ? update : item)
           : [...previous, update]);
+
+        const prevCompleted = lastCompletedRef.current;
+        const prevChecks = lastChecksRef.current;
+        const nextCompleted = typeof completedModules === 'number' ? completedModules : prevCompleted;
+        const nextChecks = typeof partialChecksCount === 'number' ? partialChecksCount : prevChecks;
+        const didPulse = nextCompleted > prevCompleted || statusTone(status) === 'complete';
+        lastCompletedRef.current = nextCompleted;
+        lastChecksRef.current = nextChecks;
+
         setTelemetry(previous => ({
           completedModules: typeof completedModules === 'number' ? completedModules : previous.completedModules,
           totalModules: typeof totalModules === 'number' ? totalModules : previous.totalModules,
           partialChecksCount: typeof partialChecksCount === 'number' ? partialChecksCount : previous.partialChecksCount,
+          pulseSeq: didPulse ? (previous.pulseSeq ?? 0) + 1 : previous.pulseSeq ?? 0,
         }));
+
+        // Verified feed line from genuine streamed event only
+        const tone = statusTone(status);
+        if (detailText) {
+          pushFeed(stage, detailText, tone);
+        } else if (type === 'partial' && nextChecks > prevChecks) {
+          pushFeed(stage, `${friendlyTitle} · ${nextChecks} checks reported`, tone);
+        } else if (tone === 'complete') {
+          pushFeed(stage, `${friendlyTitle} completed`, 'complete');
+        } else if (tone === 'warning' || tone === 'unavailable') {
+          pushFeed(stage, `${friendlyTitle} · ${label(status)}`, tone);
+        } else {
+          pushFeed(stage, `${friendlyTitle} underway`, 'active');
+        }
         return;
+      }
+
+      if (detailText) {
+        pushFeed(type || 'status', detailText, statusTone(typeof status === 'string' ? status : 'info'));
       }
     }
 
@@ -164,7 +275,7 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
   }
 
   const scanning = busy
-    ? <ScanConsole url={url} stages={stages} telemetry={telemetry} seconds={seconds} cancel={() => { setCancelled(true); current.current?.abort(); }} />
+    ? <ScanConsole url={url} stages={stages} modules={modules} feed={feed} telemetry={telemetry} seconds={seconds} cancel={() => { setCancelled(true); current.current?.abort(); }} />
     : undefined;
 
   if (landing) return landing(scan, error, url, cancelled, report, scanning);
@@ -173,26 +284,35 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
   return <main className={s.shell}>
     <header className={s.header}>
       <Link href="/" className={s.brand} aria-label="Cliqover home">
-        <Image src="/images/logo/labs.svg" alt="" width={32} height={32} />
-        <Image className={s.wordmark} src="/images/logo/logo.svg" alt="Cliqover" width={152} height={46} /><span>Labs</span>
+        <Image src="/images/logo/labs.svg" alt="" width={28} height={28} />
+        <Image className={s.wordmark} src="/images/logo/logo.svg" alt="Cliqover" width={138} height={42} />
+        <span className={s.brandBadge}>Labs</span>
       </Link>
-      <Link href="/#work" className={s.back}>View our work <span aria-hidden="true">↗</span></Link>
+      <nav className={s.headerNav} aria-label="Labs navigation">
+        <Link href="/#work" className={s.back}>View our work</Link>
+        <Link href="/#contact" className={s.headerCta}>Start a project ↗</Link>
+      </nav>
     </header>
     {experience ?? <div className={s.workspace}>
       <section className={s.intro}>
         <p className={s.eyebrow}>Website diagnostics</p>
         <h1>What’s holding your website back<span className={s.question}>?</span></h1>
-        <p>See where your website stands on search visibility, accessibility, and technical health.</p>
+        <p className={s.introLead}>Discover where your site stands on search visibility, AI readiness, user experience, and security — and what you may be missing.</p>
         <form className={s.form} onSubmit={event => { event.preventDefault(); void scan(url); }} aria-busy={busy}>
-          <label htmlFor="labs-url">Website address</label>
-          <input ref={entry} id="labs-url" type="text" inputMode="url" autoCapitalize="none" autoComplete="url" spellCheck={false} maxLength={2048} placeholder="example.com" required value={url} onChange={e => setUrl(e.target.value)} aria-describedby={error ? 'labs-entry-feedback' : undefined} />
-          <button className="m-btn"><span className="m-btn__label">Start diagnostic</span><span aria-hidden="true">↗</span></button>
+          <Globe2 className={s.formIcon} size={18} aria-hidden="true" />
+          <input ref={entry} id="labs-url" type="text" inputMode="url" autoCapitalize="none" autoComplete="url" spellCheck={false} maxLength={2048} placeholder="example.com" aria-label="Website address" required value={url} onChange={e => setUrl(e.target.value)} aria-describedby={error ? 'labs-entry-feedback' : undefined} />
+          <button type="submit">Run free audit <span aria-hidden="true">↗</span></button>
         </form>
+        <ul className={s.trustRow} aria-label="Audit details">
+          <li>Public website</li>
+          <li>~20–40 seconds</li>
+          <li>No sign-up required</li>
+        </ul>
         {error && <p className={s.entryError} id="labs-entry-feedback" role="alert">{error}</p>}
         {cancelled && <p className={s.entryNotice} role="status">Scan cancelled. You can edit the address or try again.</p>}
       </section>
       <div className={s.art}><LabsArtwork /></div>
-      <section className={s.panel + ' ' + s.capabilities}><h2>What we check</h2><ul>{capabilities.map(c => <li key={c}>{c}</li>)}</ul></section>
+      <section className={s.capabilities}><h2>What we assess</h2><ul>{capabilities.map(c => <li key={c}>{c}</li>)}</ul></section>
     </div>}
   </main>;
 }

@@ -6,7 +6,7 @@
 [data-8b-live] #statement-title > span:nth-of-type(1) { animation-name: statement-span-statement-line-translate; animation-range: cover 0% cover 56vh; }
 [data-8b-live] #statement-title > span:nth-of-type(2) { animation-name: statement-span-statement-line-translate-2; animation-range: cover 8.4vh cover 64.4vh; }
 [data-8b-live] #statement .m-dot { animation-name: statement-span-m-dot-scale; animation-range: cover 63vh cover 70vh; animation-timing-function: linear; }
-@keyframes statement-span-statement-line-translate { 0% { translate: -6% 85%; } 100% { translate: 0px 0px; } }
-@keyframes statement-span-statement-line-translate-2 { 0% { translate: 9% 85%; } 100% { translate: 0px 0px; } }
+@keyframes statement-span-statement-line-translate { 0% { translate: -2% 65%; rotate: -1.3deg; clip-path: inset(-14% -4% 90%); } 100% { translate: 0px 0px; rotate: 0deg; clip-path: inset(-20% -8% -20%); } }
+@keyframes statement-span-statement-line-translate-2 { 0% { translate: 3% 72%; rotate: 1deg; clip-path: inset(-14% -4% 90%); } 100% { translate: 0px 0px; rotate: 0deg; clip-path: inset(-20% -8% -20%); } }
 @keyframes statement-span-m-dot-scale { 0% { scale: 0; } 99.998% { scale: 0.999; } 100% { scale: 1; } }
 }

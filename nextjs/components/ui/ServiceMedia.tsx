@@ -5,6 +5,7 @@ export type ServiceMediaConfig =
       kind: 'image';
       src: string;
       alt: string;
+      compactSrc?: string;
       width?: number;
       height?: number;
     }
@@ -25,13 +26,16 @@ export default function ServiceMedia({ media }: { media: ServiceMediaConfig }) {
   return (
     <div className="service__media" data-8b-motion="iris" data-8b-enter="86%">
       {media.kind === 'image' && (
+        <picture>
+          {media.compactSrc && <source media="(max-width: 600px) and (max-resolution: 2dppx)" srcSet={media.compactSrc} />}
         <img
           src={media.src}
           width={media.width ?? 1200}
           height={media.height ?? 900}
           alt={media.alt}
-          loading="lazy"
+          loading="lazy" decoding="async"
         />
+        </picture>
       )}
       {media.kind === 'video' && (
         <video

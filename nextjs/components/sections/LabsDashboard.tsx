@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Activity, ChartNoAxesColumnIncreasing, Clock3, Crosshair, Layers3, ListChecks } from 'lucide-react';
-import { ExperienceResults, Finding, ModuleRows, auditEnquiryMessage } from '@/app/labs/report';
+import { Activity, ChartNoAxesColumnIncreasing, Clock3, Crosshair, Layers3, ListChecks, Printer } from 'lucide-react';
+import { ExperienceResults, Finding, ModuleRows, auditEnquiryMessage, categoryEnquiryMessage, scoreBand, useScoreCount } from '@/app/labs/report';
 import { label, measure, type Category, type Report } from '@/lib/labs/contract';
 import s from './labs.module.css';
 
@@ -54,6 +54,8 @@ export default function LabsDashboard({ report, scanning }: { report?: Report; s
     .sort((a, b) => (priorities.get(a.id) ?? Infinity) - (priorities.get(b.id) ?? Infinity));
   const time = report?.metrics?.durationMs;
   const modules = (report?.modules ?? []).filter(module => !activeCategory || module.categoryId === activeCategory);
+  const band = scoreBand(report?.overallScore);
+  const animatedScore = useScoreCount(report?.overallScore);
 
   return <section className={s.dashboard} data-ready={Boolean(report)} aria-labelledby="labs-report">
     <div className={s.dashboardLead}>
@@ -62,12 +64,17 @@ export default function LabsDashboard({ report, scanning }: { report?: Report; s
         <p>{report?.finalUrl ?? 'Run an audit to populate your report.'}</p>
       </div>
       {!report && <span className={s.reportState} role="status"><i aria-hidden="true" />{scanning ? 'Audit in progress' : 'Awaiting audit'}</span>}
-      {report && <a className={s.button} href="#contact" onClick={() =>
-        window.dispatchEvent(new CustomEvent('cliqover:labs-enquiry', { detail: auditEnquiryMessage(report) }))
-      }>Discuss my results <span aria-hidden="true">↗</span></a>}
+      {report && <div className={s.leadActions}>
+        <button type="button" className={s.ghostButton} onClick={() => window.print()}>
+          <Printer size={15} aria-hidden="true" /> Print summary
+        </button>
+        <a className={s.button} href="#contact" onClick={() =>
+          window.dispatchEvent(new CustomEvent('cliqover:labs-enquiry', { detail: auditEnquiryMessage(report) }))
+        }>Fix these gaps with Cliqover <span aria-hidden="true">↗</span></a>
+      </div>}
     </div>
     <dl className={s.stats}>
-      <div><dt><Activity aria-hidden="true" />Website score</dt><dd>{report ? measure(report.overallScore) : '—'}{typeof report?.overallScore === 'number' && <small>/100</small>}</dd>{report?.scoreLabel && <p>{report.scoreLabel}</p>}</div>
+      <div><dt><Activity aria-hidden="true" />Website score</dt><dd>{report ? (typeof animatedScore === 'number' ? animatedScore : measure(report.overallScore)) : '—'}{typeof report?.overallScore === 'number' && <small>/100</small>}</dd>{report && <span className={s.bandPill} data-tone={band.tone}>{band.label}</span>}{report?.scoreLabel && <p>{report.scoreLabel}</p>}</div>
       <div><dt><Crosshair aria-hidden="true" />Assessment coverage</dt><dd>{report ? measure(report.overallCoveragePercent, '%') : '—'}</dd>{report?.coverageLabel && <p>{report.coverageLabel}</p>}</div>
       <div><dt><Clock3 aria-hidden="true" />Scan time</dt><dd>{typeof time === 'number' ? <>{(time / 1000).toFixed(2)}<small> s</small></> : report ? 'Not measured' : '—'}</dd></div>
     </dl>
@@ -76,17 +83,20 @@ export default function LabsDashboard({ report, scanning }: { report?: Report; s
       <section className={s.panel}>
         <h4><span><ChartNoAxesColumnIncreasing aria-hidden="true" />Category monitor</span><span>/100</span></h4>
         {categories.length ? <ul className={s.liveBars}>
-          {categories.map(item => <li key={item.id}><button type="button" aria-pressed={item.id === activeCategory} onClick={() => {
+          {categories.map(item => <li key={item.id} className={s.liveBarRow}><button type="button" aria-pressed={item.id === activeCategory} onClick={() => {
             setCategory(item.id === activeCategory ? '' : item.id);
             setSeverity('');
           }}><span>{item.label}</span><span className={s.barTrack} aria-hidden="true">
             {typeof item.score === 'number' && <i style={{ width: clamp(item.score) + '%' }} />}
-          </span><strong>{measure(item.score)}</strong></button></li>)}
+          </span><strong>{measure(item.score)}</strong></button>
+          {report && <a className={s.barAsk} href="#contact" onClick={() =>
+            window.dispatchEvent(new CustomEvent('cliqover:labs-enquiry', { detail: categoryEnquiryMessage(report, item) }))
+          }>Ask →</a>}</li>)}
         </ul> : <EmptyPanel message="Category scores appear after your audit." />}
       </section>
       <figure className={s.panel}>
         <h4><span><Crosshair aria-hidden="true" />Digital fingerprint</span></h4>
-        <Fingerprint categories={categories} score={report?.overallScore} selected={activeCategory} />
+        <Fingerprint categories={categories} score={typeof animatedScore === 'number' ? animatedScore : report?.overallScore} selected={activeCategory} />
         <figcaption>{report ? 'Select a category to narrow the report.' : empty}</figcaption>
       </figure>
     </div>
@@ -107,7 +117,9 @@ export default function LabsDashboard({ report, scanning }: { report?: Report; s
           </button>;
         })}
       </div>}
-      {findings.length ? findings.map(check => <Finding key={check.id} check={check} />)
+      {findings.length ? findings.map(check => <Finding key={check.id} check={check} contactHref="#contact" onAsk={report ? () =>
+        window.dispatchEvent(new CustomEvent('cliqover:labs-enquiry', { detail: `I’d like to discuss "${check.name}" flagged on ${report.finalUrl}.` }))
+      : undefined} />)
         : <EmptyPanel message={report ? 'No issues were reported in this view.' : 'Findings and evidence appear here.'} />}
     </section>
     {report && <details className={s.sampleDetails}><summary>Assessment scope and limitations</summary>

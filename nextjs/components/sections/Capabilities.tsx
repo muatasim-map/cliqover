@@ -34,6 +34,7 @@ const SERVICES: ServiceItem[] = [
     media: {
       kind: 'image',
       src: '/images/services/digital-marketing.jpg',
+      compactSrc: '/images/services/digital-marketing-640.webp',
       alt: 'Illustrative digital marketing growth curve and audience signal graphic',
     },
   },
@@ -54,6 +55,7 @@ const SERVICES: ServiceItem[] = [
     media: {
       kind: 'image',
       src: '/images/services/digital-development.jpg',
+      compactSrc: '/images/services/digital-development-640.webp',
       alt: 'Illustrative modular software and web application interface graphic',
     },
   },
@@ -74,6 +76,7 @@ const SERVICES: ServiceItem[] = [
     media: {
       kind: 'image',
       src: '/images/services/creative-design.jpg',
+      compactSrc: '/images/services/creative-design-640.webp',
       alt: 'Illustrative editorial brand geometry and visual system composition',
     },
   },
@@ -95,6 +98,7 @@ const SERVICES: ServiceItem[] = [
     media: {
       kind: 'image',
       src: '/images/services/ai-automation.jpg',
+      compactSrc: '/images/services/ai-automation-640.webp',
       alt: 'Illustrative connected workflow and AI automation pipeline graphic',
     },
   },
@@ -155,7 +159,7 @@ export default function Capabilities() {
 
       // Per-card multilayer inner choreography (strictly decoupled from outer li.service sticky scale/shade!)
       const cards = gsap.utils.toArray<HTMLElement>('.capabilities__deck > .service', section);
-      cards.forEach((card) => {
+      cards.forEach((card, index) => {
         const mediaImg = card.querySelector<HTMLElement>('.service__media img, .service__media video');
         const mediaFrame = card.querySelector<HTMLElement>('.service__media-parallax');
         const num = card.querySelector<HTMLElement>('.service__num');
@@ -168,10 +172,11 @@ export default function Capabilities() {
         if (mediaImg) {
           gsap.fromTo(
             mediaImg,
-            isAiCard ? { scale: 1.0, yPercent: -1.5 } : { scale: 1.07, yPercent: -3.5 },
+            isAiCard ? { scale: 1, yPercent: 0 } : { scale: 1.12, xPercent: index % 2 ? 2 : -2, yPercent: 3 },
             {
-              scale: isAiCard ? 1.0 : 1.0,
-              yPercent: isAiCard ? 1.5 : 3.5,
+              scale: isAiCard ? 1 : 1.045,
+              xPercent: 0,
+              yPercent: 0,
               ease: 'none',
               scrollTrigger: {
                 trigger: card,
@@ -187,7 +192,7 @@ export default function Capabilities() {
         if (mediaFrame) {
           gsap.fromTo(
             mediaFrame,
-            { rotateY: -4, rotateX: 2.5, y: 12 },
+            { rotateY: index % 2 ? 5 : -5, rotateX: 3, y: 18, transformOrigin: index % 2 ? '85% 50%' : '15% 50%' },
             {
               rotateY: 0,
               rotateX: 0,

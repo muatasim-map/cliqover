@@ -18,9 +18,19 @@
 [data-8b-live] #work .work__window, [data-8b-live] #work .case { animation-range: cover calc(100% - 100vh) cover calc(100% - 30vh); animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333); transform: none; }
 [data-8b-live] #work .work__window { animation-name: work-window-sweep; }
 [data-8b-live] #work .case { animation-name: work-case-bend; }
-@keyframes work-plate-grow { 0% { clip-path: inset(0% 3.2% round 44px); } 100% { clip-path: inset(0%); } }
+@keyframes work-plate-grow { 0% { clip-path: inset(0% 2.4% round 24px); } 100% { clip-path: inset(0%); } }
 @keyframes work-track-slide { 0% { translate: 0px 0px; } 100% { translate: calc(-1 * var(--work-run, 0px)) 0px; } }
-@keyframes work-img-drift { 0% { translate: -5% 0px; } 100% { translate: 5% 0px; } }
 @keyframes work-window-sweep { 0% { translate: 0px 0px; } 100% { translate: -20vw 0px; } }
 @keyframes work-case-bend { 0% { translate: 0px 0px; rotate: 0deg; } 100% { translate: var(--work-x, 0px) var(--work-y, 0px); rotate: var(--work-r, 0deg); } }
+
+/* Each cover moves through its own focal plane as the horizontal track passes. */
+[data-8b-live] #work .case__img {
+  animation-range: cover calc(100vh + var(--cover-start, 0px)) cover calc(100vh + var(--cover-end, 100vw));
+}
+@keyframes work-img-drift {
+  from { translate: -3.4% 0; scale: 1.045; }
+  50% { scale: 1; }
+  to { translate: 3.4% 0; scale: 1.045; }
+}
+
 }

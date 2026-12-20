@@ -37,7 +37,10 @@ export function startScenes() {
       track.querySelectorAll('.case').forEach(card => {
         const offset = origin + card.offsetLeft + card.offsetWidth / 2 - run - innerWidth / 2;
         const angle = offset / radius;
+        const center = offset + run;
         motionKit.set(card, {
+          '--cover-start': `${Math.max(0, center - innerWidth * 0.64)}px`,
+          '--cover-end': `${Math.min(run, center + innerWidth * 0.64)}px`,
           '--work-x': `${(radius * Math.sin(angle) - offset).toFixed(2)}px`,
           '--work-y': `${(radius * (1 - Math.cos(angle))).toFixed(2)}px`,
           '--work-r': `${(angle * 180 / Math.PI).toFixed(3)}deg`

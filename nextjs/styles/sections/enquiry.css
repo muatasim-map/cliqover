@@ -174,4 +174,7 @@
   .enquiry :is(.enquiry__tile, .enquiry__icon, .enquiry__check, .m-field, .enquiry__primary::after, .enquiry__primary svg) { transition: none; }
   .enquiry__context p { animation: none; }
 }
+.enquiry__summary { border-top: 1px solid #dfdce0; padding-block-start: 12px; }
+.enquiry__fields { padding-bottom: 20px; }
+
 }

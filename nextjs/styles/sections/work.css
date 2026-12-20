@@ -39,4 +39,18 @@
   #work .case { aspect-ratio: 16 / 11; }
   #work .case:last-child:nth-child(odd) { grid-column: span 2; aspect-ratio: 16 / 6.5; }
 }
+
+#work .case { border-radius: clamp(10px, 1.15vw, 20px); }
+#work .case__tag { border-radius: 2px; letter-spacing: .025em; }
+#work .case__text { padding-right: 40px; }
+#work .case__text::after {
+  content: '↗'; position: absolute; right: 0; bottom: .05em;
+  font: 400 clamp(22px, 2.4vw, 34px)/1 var(--font-2);
+}
+#work .case:focus-within { outline: 3px solid white; outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  #work .case__text::after { transition: transform .26s ease-out; }
+  #work .case__link:is(:hover, :focus-visible) .case__text::after { transform: translate(2px,-2px); }
+}
+
 }

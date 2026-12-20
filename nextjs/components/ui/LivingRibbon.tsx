@@ -433,6 +433,8 @@ export default function LivingRibbon() {
           addSoftbox(0xffeae4, 1.05, [0.5, 1.8, 7.5], [0, 0, 0], [12, 6]),
           // Warm right edge rim kicker
           addSoftbox(0xffd5cc, 1.25, [8.0, 1.5, 1.5], [0, -Math.PI / 2.2, 0], [6, 9]),
+          // Narrow reflection card gives the turned lip a readable edge.
+          addSoftbox(0xffffff, 1.35, [-6, 1, -2], [0, Math.PI / 2.5, 0], [0.75, 9]),
           // Rich crimson-burgundy bounce floor for authentic lacquered underside depth
           addSoftbox(0x7c080a, 1.65, [0, -6.5, 2.0], [-Math.PI / 2.1, 0, 0], [16, 12]),
         ];
@@ -464,11 +466,11 @@ export default function LivingRibbon() {
           color: 0xc50e0d,
           emissive: 0x240204,
           emissiveIntensity: 0.34,
-          roughness: 0.2,
+          roughness: 0.27,
           metalness: 0.09,
           clearcoat: 0.96,
-          clearcoatRoughness: 0.11,
-          sheen: 0.42,
+          clearcoatRoughness: 0.17,
+          sheen: 0.28,
           sheenRoughness: 0.34,
           sheenColor: new THREE.Color(0xff5a58),
           envMapIntensity: 1.05,
@@ -745,7 +747,8 @@ export default function LivingRibbon() {
               // Progressive sculptural torsion (zero at equator/neck, lush twist downstream)
               const twist =
                 openT *
-                (Math.sin(tCurve * Math.PI * 2.15) * 0.68 + tCurve * Math.PI * 1.55);
+                (Math.sin(tCurve * Math.PI * 2.15) * 0.68 + tCurve * Math.PI * 1.55
+                  + vel * 0.36 * Math.sin(u * Math.PI));
               const ct = Math.cos(twist);
               const st = Math.sin(twist);
 
@@ -755,7 +758,9 @@ export default function LivingRibbon() {
                 const s = sinTable[j]!;
 
                 const pu = Math.sign(c) * Math.pow(Math.abs(c), powX) * rx;
-                const pv = Math.sign(-s) * Math.pow(Math.abs(s), powY) * rz;
+                // A shallow transverse curl catches the strip light as the free end unfurls.
+                const curl = rx * 0.16 * openT * c * c * Math.sin(twist);
+                const pv = Math.sign(-s) * Math.pow(Math.abs(s), powY) * rz + curl;
 
                 const ru = pu * ct - pv * st;
                 const rv = pu * st + pv * ct;

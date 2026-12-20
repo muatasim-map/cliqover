@@ -26,4 +26,5 @@
   #capabilities .service__media-stage { height: 100%; }
   #capabilities .service__media { aspect-ratio: auto; height: 100%; }
 }
+#capabilities .service__media picture { display: block; width: 100%; height: 100%; }
 }

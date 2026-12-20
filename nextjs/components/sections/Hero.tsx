@@ -32,12 +32,16 @@ export default function Hero() {
     let rafId = 0;
     let isActive = true;
 
-    const tick = () => {
+    let previousFrame = 0;
+    const tick = (now: number) => {
+      const elapsed = previousFrame ? Math.min(now - previousFrame, 48) : 16;
+      previousFrame = now;
+      const follow = 1 - Math.exp(-elapsed / 125);
       rafId = 0;
       const dx = targetX - curX;
       const dy = targetY - curY;
-      curX += dx * 0.09;
-      curY += dy * 0.09;
+      curX += dx * follow;
+      curY += dy * follow;
 
       sphereDepth.style.transform = `translate3d(${(curX * 10).toFixed(2)}px, ${(curY * 8).toFixed(2)}px, 0)`;
       orbitDepth.style.transform = `translate3d(${(curX * -14).toFixed(2)}px, ${(curY * -11).toFixed(2)}px, 0)`;

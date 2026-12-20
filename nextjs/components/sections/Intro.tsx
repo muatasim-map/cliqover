@@ -112,7 +112,7 @@ export default function Intro() {
     if (heroEyebrow) gsap.set(heroEyebrow, { y: 14, opacity: 0 });
     if (heroLead) gsap.set(heroLead, { y: 22, opacity: 0 });
     if (heroLink) gsap.set(heroLink, { y: 16, opacity: 0 });
-    if (heroOrbit) gsap.set(heroOrbit, { scale: 0.72, opacity: 0 });
+    if (heroOrbit) gsap.set(heroOrbit, { scale: 0.84, opacity: 0 });
     if (heroMoon) gsap.set(heroMoon, { scale: 0, opacity: 0 });
     if (navEl) gsap.set(navEl, { y: -18, opacity: 0 });
 
@@ -427,7 +427,7 @@ export default function Intro() {
         tl.set(heroStage, { opacity: 1 }, 3.63);
       }
       tl.to([portal, sat], { opacity: 0, duration: 0.08, ease: 'none' }, 3.64);
-      tl.timeScale(0.6);
+      tl.timeScale(0.82);
     };
 
     const fontsTimeout = window.setTimeout(runTimeline, 280);

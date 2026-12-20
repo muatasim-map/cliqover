@@ -62,8 +62,27 @@ export type Report = {
 };
 
 export type Packet = Record<string, unknown>;
-export type AuditStage = { id: string; title: string; status: string };
-export type AuditTelemetry = { completedModules?: number; totalModules?: number; partialChecksCount?: number };
+export type AuditStage = { id: string; title: string; status: string; category?: string; detail?: string };
+export type AuditFeedEntry = {
+  id: string;
+  text: string;
+  status: 'complete' | 'active' | 'warning' | 'unavailable' | 'info';
+  elapsedSec: number;
+};
+export type AuditModuleProgress = {
+  id: string;
+  name: string;
+  group?: string;
+  status: string;
+  assessedCount?: number;
+  checksCount?: number;
+};
+export type AuditTelemetry = {
+  completedModules?: number;
+  totalModules?: number;
+  partialChecksCount?: number;
+  pulseSeq?: number;
+};
 export const object = (value: unknown): Packet =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Packet : {};
 export const label = (value: string) => value.replace(/_/g, ' ');

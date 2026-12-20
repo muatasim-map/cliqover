@@ -8,10 +8,10 @@ export default function PortfolioCover({ slug }: { slug: PortfolioSlug }) {
   const [previewActive, setPreviewActive] = useState(false);
 
   const playPreview = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!previewActive) setPreviewActive(true);
     const v = videoRef.current;
     if (!v) return;
-    v.currentTime = 0;
     v.play().catch(() => {});
   };
 
