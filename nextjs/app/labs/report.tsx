@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   Accessibility, Activity, ChartNoAxesColumnIncreasing, CodeXml, FileSearch, FileText,
   Globe2, ImageIcon, LayoutTemplate, MapPin, MessageSquare, Network, ScanLine,
-  Search, Settings2, Share2, ShieldCheck, Sparkles, Unlink, type LucideIcon,
+  Search, Settings2, Share2, ShieldCheck, Smartphone, Sparkles, Target, Unlink, type LucideIcon,
 } from 'lucide-react';
 import { label, measure, type Category, type Check, type Report } from '@/lib/labs/contract';
 import s from './terminal.module.css';
@@ -26,6 +26,16 @@ const moduleIcons: Partial<Record<string, LucideIcon>> = {
   website_configuration: Settings2,
   gcc_localization: MapPin,
   international_readiness: Globe2,
+  mobile_experience: Smartphone,
+  conversion_design: Target,
+};
+
+const evidenceLabels: Record<string, string> = {
+  measured: 'Measured',
+  inferred: 'Inferred',
+  ai_assisted: 'AI-assisted',
+  unavailable: 'Evidence unavailable',
+  not_applicable: 'Not applicable',
 };
 
 const point = (i: number, n: number, radius: number) => {
@@ -65,7 +75,9 @@ function Radar({ categories, selected, select }: {
 
 export function Finding({ check }: { check: Check }) {
   return <details className={s.finding}>
-    <summary><strong>{check.name}</strong><span>{label(check.status)}{check.severity && check.severity !== 'none' ? ' / ' + label(check.severity) : ''}</span></summary>
+    <summary><strong>{check.name}</strong><span>{label(check.status)}{check.severity && check.severity !== 'none' ? ' / ' + label(check.severity) : ''}</span>
+      {check.evidenceType && Object.hasOwn(evidenceLabels, check.evidenceType) && <span className={s.evidenceTag}>{evidenceLabels[check.evidenceType]}</span>}
+    </summary>
     {check.observedResult && <p>{check.observedResult}</p>}
     {check.evidence && <p><b>Evidence</b> · {check.evidence}</p>}
     {check.businessImpact && <p><b>Why it matters</b> · {check.businessImpact}</p>}
@@ -74,14 +86,35 @@ export function Finding({ check }: { check: Check }) {
   </details>;
 }
 
+export function ExperienceResults({ report }: { report: Report }) {
+  const sections = [
+    { id: 'mobile_experience', summary: report.aiSummary?.mobileInterpretation },
+    { id: 'conversion_design', summary: report.aiSummary?.conversionInterpretation },
+    { id: 'visual_uiux', summary: report.aiSummary?.uiuxInterpretation },
+    { id: 'speed_performance' },
+    { id: 'gcc_localization' },
+  ].flatMap(section => {
+    const auditModule = report.modules.find(item => item.id === section.id);
+    return auditModule ? [{ ...section, auditModule, checks: report.checks.filter(item => item.moduleId === section.id) }] : [];
+  });
+  if (!sections.some(section => section.id === 'mobile_experience' || section.id === 'conversion_design')) return null;
+  return <div className={s.experienceResults}>
+    {sections.map(({ id, auditModule, summary, checks }) => <details key={id} open={id === 'mobile_experience' || id === 'conversion_design'}>
+      <summary><strong>{auditModule.name}</strong><span>{label(auditModule.status)}</span></summary>
+      {typeof summary === 'string' && summary.trim() && <p><b>AI-assisted interpretation</b> · {summary}</p>}
+      {checks.map(check => <Finding key={check.id} check={check} />)}
+    </details>)}
+  </div>;
+}
+
 export function ModuleRows({ modules }: { modules: Report['modules'] }) {
   return modules.length ? <ul className={s.reportModules}>{modules.map(m => {
     const Icon = Object.hasOwn(moduleIcons, m.id) ? moduleIcons[m.id] ?? ScanLine : ScanLine;
     return <li key={m.id} data-status={m.status}>
-      <Icon className={s.moduleIcon} aria-hidden="true" size={18} strokeWidth={1.7} />
+      <Icon className={s.moduleIcon} aria-hidden="true" size={28} strokeWidth={1.9} />
       <strong>{m.name}</strong>
-      <span><i aria-hidden="true" />{label(m.status)}</span>
-      <span>{typeof m.assessedCount === 'number' && typeof m.checksCount === 'number' ? m.assessedCount + '/' + m.checksCount : '—'}</span>
+      <span className={s.moduleStatus}><i aria-hidden="true" />{label(m.status)}</span>
+      <span className={s.moduleCount}>{typeof m.assessedCount === 'number' && typeof m.checksCount === 'number' ? m.assessedCount + '/' + m.checksCount : '—'} checks</span>
     </li>;
   })}</ul> : <p>No module updates received.</p>;
 }
@@ -105,7 +138,8 @@ export function AuditReport({ report, reset, embedded = false }: { report: Repor
   const findings = (all ? checks : issues).filter(c => !severity || (c.severity || 'unspecified') === severity)
     .sort((a, b) => (highest.get(a.id) ?? Infinity) - (highest.get(b.id) ?? Infinity));
   const chosen = report.categories.find(c => c.id === category);
-  const vitals = Object.entries(report.webVitals ?? {}).filter(([key]) => !['strategy', 'source'].includes(key));
+  const vitals = Object.entries(report.webVitals ?? {}).filter(([key, value]) =>
+    !['strategy', 'source', 'hasScreenshot'].includes(key) && (value === null || typeof value === 'number'));
   const Title = embedded ? 'h2' : 'h1';
   const discuss = () => {
     const message = auditEnquiryMessage(report);
@@ -129,6 +163,8 @@ export function AuditReport({ report, reset, embedded = false }: { report: Repor
       </section>
       <section className={s.panel}><h2>Digital fingerprint</h2><Radar categories={report.categories} selected={category} select={id => { select(id); setSeverity(''); }} />{chosen && <p>{chosen.description} Coverage: {measure(chosen.coveragePercent, '%')} ({chosen.assessedCount}/{chosen.totalApplicableCount} applicable checks).</p>}</section>
     </div>
+    {report.modules.some(module => module.id === 'mobile_experience' || module.id === 'conversion_design') &&
+      <section className={s.panel}><h2>Website experience</h2><ExperienceResults report={report} /></section>}
     <section className={s.panel} id="labs-findings"><h2>Findings &amp; evidence</h2>
       <div className={s.filters}>
         <label>Severity <select value={severity} onChange={e => setSeverity(e.target.value)}><option value="">All severities</option>{levels.map(l => <option key={l} value={l}>{label(l)}</option>)}</select></label>

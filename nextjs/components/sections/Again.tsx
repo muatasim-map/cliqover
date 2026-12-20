@@ -245,18 +245,19 @@ export default function Again() {
             continue;
           }
 
-          const asymX = d > 0 ? d * 10 : d * 4;
-          const x = Math.sign(d) * Math.pow(absD, 0.88) * spreadX + asymX;
-          const y = absD * 72 + (d > 0 ? -absD * 5 : absD * 9) + exitT * 18;
-          const z = -(absD * 180 - Math.max(0, absD - 1) * 10) - exitT * 90;
-          const scale = Math.max(
-            0.52,
-            (1 - absD * 0.18 - Math.max(0, absD - 1) * 0.04) * (1 - exitT * 0.06)
-          );
-
-          const rotZ = Math.max(-44, Math.min(44, d * 20));
-          const rotY = Math.max(-28, Math.min(28, -d * 12.5));
-          const brightness = Math.max(0.52, 1 - absD * 0.18 - Math.max(0, absD - 1) * 0.04);
+          // Tangential spacing stays wide at the focal plane. Neighbours recede
+          // around the same arc on forward and reverse scroll.
+          const angle = d * 0.65;
+          const depth = 1 - Math.cos(angle);
+          const focalLift = Math.exp(-Math.pow(absD / 0.55, 2));
+          const x = Math.sin(angle) * spreadX / Math.sin(0.65);
+          const y = depth * 158 + exitT * 18;
+          const z = -depth * 410 + focalLift * 70 - exitT * 72;
+          const orbitScale = 1 - depth * 0.10 - exitT * 0.035;
+          const scale = orbitScale * (1 + focalLift * 0.20);
+          const rotY = -Math.sin(angle) * 30;
+          const rotZ = Math.sin(angle) * 13;
+          const brightness = 1 - Math.min(0.44, depth * 0.48);
 
           const visAlpha = absD > 1.85 ? 1 - (absD - 1.85) / 0.55 : 1;
           const opacity = Math.max(0, visAlpha * (1 - exitT * 0.22));
@@ -280,7 +281,12 @@ export default function Again() {
       renderFromProgress(0, 1);
 
       const driver = { progress: 0 };
+      let lastFocus = 0;
       gsap.to(driver, {
+        onUpdate: () => {
+          renderFromProgress(driver.progress, driver.progress >= lastFocus ? 1 : -1);
+          lastFocus = driver.progress;
+        },
         progress: 1,
         ease: 'none',
         scrollTrigger: {
@@ -289,8 +295,7 @@ export default function Again() {
           end: 'bottom bottom',
           scrub: 0.2,
           invalidateOnRefresh: true,
-          onUpdate: (self) => renderFromProgress(self.progress, self.direction),
-          onRefresh: (self) => renderFromProgress(self.progress, self.direction),
+          onRefresh: () => renderFromProgress(driver.progress, 1),
         },
       });
     },

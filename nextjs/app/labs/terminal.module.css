@@ -18,7 +18,7 @@
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; gap: 12px; align-items: center; color: inherit; text-decoration: none; font: 750 1.2rem var(--font-1); }
-.brand img { width: clamp(92px, 12vw, 152px); height: auto; }
+.brand .wordmark { width: clamp(92px, 12vw, 152px); height: auto; }
 .brand span { padding-left: 12px; border-left: 1px solid var(--line); }
 .back { color: var(--color-1); text-decoration: none; font-weight: 650; }
 .back span, .back:hover, .question { color: var(--color-3); }
@@ -210,21 +210,25 @@
 .scoreMeta { display: flex; flex-wrap: wrap; gap: 12px 26px; margin: 24px 0 8px; }
 .scoreMeta dt { color: #cdc3c9; font-size: .78rem; }
 .scoreMeta dd { margin: 2px 0 0; font: 750 1.55rem/1.15 var(--font-1); font-variant-numeric: tabular-nums; }
-.reportModules { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); gap: 6px; padding: 0; list-style: none; margin: 0; }
-.reportModules li { display: grid; align-content: start; gap: 5px; border: 1px solid var(--line); padding: 9px; font-size: .8rem; }
-.moduleIcon {
-  box-sizing: content-box;
-  padding: 5px;
-  margin-bottom: 2px;
-  border: 1px solid #d7595440;
-  border-radius: 5px;
-  background: #d7595414;
-  color: #d75954;
+.reportModules { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,155px),1fr)); gap: 9px; padding: 0; list-style: none; margin: 0; }
+.reportModules li {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  align-items: start;
+  gap: 6px;
+  min-width: 0;
+  padding: clamp(11px, 1.35vw, 17px);
+  border: 1px solid var(--module-border, #d9d3d9);
+  border-radius: 3px;
+  background: var(--module-surface, #fff);
 }
-.reportModules li span { display: flex; align-items: center; gap: 6px; color: inherit; }
-.reportModules i { width: 6px; aspect-ratio: 1; border-radius: 50%; background: #8c8490; }
-.reportModules [data-status=passed] i { background: #62b991; }
-.reportModules :is([data-status=issue_detected],[data-status=needs_attention]) i { background: #e9a353; }
+.reportModules li strong { color: var(--module-title, var(--color-1)); font: 750 1.05rem/1.15 var(--font-1); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.moduleIcon { margin-bottom: 4px; color: var(--module-accent, var(--color-3)); }
+.moduleStatus { display: flex; align-items: baseline; gap: 6px; color: var(--module-muted, #514b55); font-size: .81rem; }
+.moduleStatus i { width: 7px; aspect-ratio: 1; flex: none; border-radius: 50%; background: #8c8490; }
+.reportModules [data-status=passed] i { background: var(--module-positive, #277957); }
+.reportModules :is([data-status=issue_detected],[data-status=needs_attention]) i { background: var(--module-attention, #9b540b); }
+.moduleCount { color: var(--module-muted, #514b55); font-size: .76rem; font-variant-numeric: tabular-nums; }
 }
 @layer template.sections {
 .entryNotice, .entryError { margin: 12px 0 0; padding: 9px 12px; font-size: .9rem; border-left: 2px solid currentColor; }
@@ -234,4 +238,12 @@
 .clearFilters { border: 0; padding: 3px; background: transparent; text-decoration: underline; cursor: pointer; }
 .report[data-embedded=true] :is(.findingsJump,.clearFilters) { color: #ff9d94; }
 .report :is([id="labs-findings"],[id="labs-report"]) { scroll-margin-top: 86px; }
+}
+@layer template.sections {
+.experienceResults { display: grid; gap: 8px; }
+.experienceResults > details { padding: 0 12px; border: 1px solid var(--line); border-radius: 5px; }
+.experienceResults > details > summary { cursor: pointer; padding: 10px 0; }
+.experienceResults > details > summary span { margin-inline-start: 8px; opacity: .8; font-size: .8rem; }
+.experienceResults > details > p { font-size: .875rem; }
+.finding summary .evidenceTag { display: inline-block; padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; }
 }

@@ -14,6 +14,7 @@ const capabilities = [
   'Website Security Analysis', 'Social Media Analysis', 'Marketing & Analytics Analysis',
   'Customer Acquisition Analysis', 'Sitemap Analysis', 'Search Indexability', 'Structured Data Analysis',
   'Broken Link Detection', 'Image Optimization Analysis', 'Website Technical Analysis', 'International Readiness',
+  'Mobile Website Experience', 'Conversion Design',
 ];
 
 export default function Terminal({ landing }: { landing?: (scan: (url: string) => void, error: string, lastUrl: string, cancelled: boolean, report: Report | undefined, scanning: ReactNode) => ReactNode } = {}) {
@@ -44,7 +45,11 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
 
   const scan = useCallback(async (target: string) => {
     const address = target.trim();
-    if (current.current || !address) return;
+    if (current.current) return;
+    if (!address) {
+      setError('Enter a public website address to start your audit.');
+      return;
+    }
     const controller = new AbortController();
     current.current = controller;
     setUrl(address);
@@ -120,7 +125,7 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
         streamFailure = true;
         throw new Error('The connection ended before the assessment arrived. Please try again.');
       }
-      setReport(result);
+      if (!controller.signal.aborted) setReport(result);
     } catch (cause) {
       if (!controller.signal.aborted) {
         setError(streamFailure && cause instanceof Error ? cause.message : 'The diagnostic connection was interrupted. Please try again.');
@@ -168,7 +173,8 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
   return <main className={s.shell}>
     <header className={s.header}>
       <Link href="/" className={s.brand} aria-label="Cliqover home">
-        <Image src="/images/logo/logo.svg" alt="Cliqover" width={152} height={46} /><span>Labs</span>
+        <Image src="/images/logo/labs.svg" alt="" width={32} height={32} />
+        <Image className={s.wordmark} src="/images/logo/logo.svg" alt="Cliqover" width={152} height={46} /><span>Labs</span>
       </Link>
       <Link href="/#work" className={s.back}>View our work <span aria-hidden="true">↗</span></Link>
     </header>

@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import gsap from 'gsap';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP, ScrollTrigger, MotionPathPlugin);
 
 export interface ShowreelMediaConfig {
   src: string;
@@ -17,6 +18,7 @@ export interface ShowreelMediaConfig {
 /** Easily replaceable showreel source (currently a featured project film; ready for full agency showreel). */
 const SHOWREEL_MEDIA: ShowreelMediaConfig = {
   src: '/videos/showreel.mp4',
+  poster: '/images/showreel-poster.webp',
   initialAspectRatio: 1080 / 1920,
   title: 'Cliqover featured film',
 };
@@ -37,19 +39,119 @@ export default function Showreel() {
   const rimRef = useRef<HTMLSpanElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
 
-  const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const assetCanvasRef = useRef<HTMLCanvasElement>(null);
+  const phoneGroupRef = useRef<import('three').Group | null>(null);
+  const phoneScreenRef = useRef<import('three').MeshBasicMaterial | null>(null);
+  const phoneRotationRef = useRef({ x: 8, y: -137, z: -88 });
+  const revealProgressRef = useRef(0);
   const controlsRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
 
   const [aspectRatio, setAspectRatio] = useState<number>(SHOWREEL_MEDIA.initialAspectRatio ?? 9 / 16);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const userPaused = useRef(false);
+  const playbackWindow = useRef(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  const syncPhoneRotation = () => {
+    const rot = rotRef.current;
+    if (!rot) return;
+    const { x, y, z } = phoneRotationRef.current;
+    const phone = phoneGroupRef.current;
+    if (phone) {
+      phone.rotation.set(x * Math.PI / 180, y * Math.PI / 180, z * Math.PI / 180, 'ZYX');
+      gsap.set(rot, { rotationX: 0, rotationY: 0, rotationZ: 0 });
+    } else {
+      gsap.set(rot, { rotationX: x, rotationY: y, rotationZ: z });
+    }
+  };
+
   useEffect(() => {
-    const onFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const canvas = assetCanvasRef.current;
+    const video = videoRef.current;
+    if (!shouldLoadVideo || !canvas || !video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let disposed = false;
+    let frame = 0;
+    let observer: IntersectionObserver;
+    let cleanup = () => {};
+
+    const mount = async () => {
+      const THREE = await import('three');
+      const { createSmartphone, createStudioEnvironment } = await import('@/components/ui/showreel-phone-asset');
+      if (disposed) return;
+      let renderer: import('three').WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      } catch {
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      const scene = new THREE.Scene();
+      const environment = createStudioEnvironment(renderer);
+      scene.environment = environment.texture;
+      const phone = createSmartphone(video);
+      scene.add(phone.group);
+      phoneGroupRef.current = phone.group;
+      phoneScreenRef.current = phone.screenMaterial;
+      phone.screenMaterial.color.setScalar(Math.max(0, Math.min(1, (revealProgressRef.current - 0.535) / 0.075)));
+      syncPhoneRotation();
+      scene.add(new THREE.HemisphereLight(0xe6e9f4, 0x222229, 2.1));
+      const key = new THREE.DirectionalLight(0xf7f7ff, 3.3);
+      key.position.set(-5, 9, 12);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0xffffff, 2.8);
+      rim.position.set(6, 2, -9);
+      scene.add(rim);
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+      camera.position.z = 25.5;
+      const resize = () => {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      };
+      const sizeObserver = new ResizeObserver(resize);
+      sizeObserver.observe(canvas);
+      resize();
+      let visible = false;
+      const draw = () => {
+        frame = 0;
+        if (!visible || disposed) return;
+        renderer.render(scene, camera);
+        frame = requestAnimationFrame(draw);
+      };
+      observer = new IntersectionObserver(([entry]) => {
+        visible = Boolean(entry?.isIntersecting);
+        if (visible && !frame) frame = requestAnimationFrame(draw);
+      }, { rootMargin: '150px' });
+      observer.observe(canvas);
+      canvas.parentElement?.setAttribute('data-phone-asset', 'ready');
+      cleanup = () => {
+        sizeObserver.disconnect();
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        canvas.parentElement?.removeAttribute('data-phone-asset');
+        phoneGroupRef.current = null;
+        phoneScreenRef.current = null;
+        syncPhoneRotation();
+        phone.dispose();
+        environment.dispose();
+        renderer.dispose();
+      };
+    };
+    mount().catch(() => {});
+    return () => { disposed = true; cleanup(); };
+  }, [shouldLoadVideo]);
+
+  useEffect(() => {
+    const onFullscreenChange = () => setIsFullscreen(document.fullscreenElement === videoRef.current && Boolean(videoRef.current));
     document.addEventListener('fullscreenchange', onFullscreenChange);
 
     const section = sectionRef.current;
@@ -62,7 +164,7 @@ export default function Showreel() {
           if (entry.isIntersecting) {
             setShouldLoadVideo(true);
             const vid = videoRef.current;
-            if (vid && vid.paused) vid.play().catch(() => {});
+            if (vid && vid.paused && playbackWindow.current && !userPaused.current) vid.play().catch(() => {});
           } else {
             const vid = videoRef.current;
             if (vid && !vid.paused) vid.pause();
@@ -91,12 +193,11 @@ export default function Showreel() {
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
+    userPaused.current = !video.paused;
     if (video.paused) {
       video.play().catch(() => {});
-      setIsPlaying(true);
     } else {
       video.pause();
-      setIsPlaying(false);
     }
   };
 
@@ -107,24 +208,24 @@ export default function Showreel() {
     video.muted = nextMuted;
     setIsMuted(nextMuted);
     if (!nextMuted && video.paused) {
+      userPaused.current = false;
       video.play().catch(() => {});
-      setIsPlaying(true);
     }
   };
 
   const toggleFullscreen = () => {
-    const frame = frameRef.current;
     const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+    if (!video) return;
+    if (document.fullscreenElement === video) {
+      document.exitFullscreen().catch(() => {});
       return;
     }
-    if (frame?.requestFullscreen) {
-      frame.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {
-        video?.webkitEnterFullscreen?.();
+    if (video.requestFullscreen) {
+      video.requestFullscreen().catch(() => {
+        video.webkitEnterFullscreen?.();
       });
     } else {
-      video?.webkitEnterFullscreen?.();
+      video.webkitEnterFullscreen?.();
     }
   };
 
@@ -169,214 +270,81 @@ export default function Showreel() {
       const botSolid = botLine.querySelector('.showreel__solid');
       const botStroke = botLine.querySelector('.showreel__stroke');
 
-      // Initial pre-pin state: opposing lines off-axis, device edge hidden at 90deg rotateX
-      gsap.set(topLine, { xPercent: -50, yPercent: -50, x: '-14vw', y: '-17vh', rotation: 0, opacity: 0 });
-      gsap.set(botLine, { xPercent: -50, yPercent: -50, x: '14vw', y: '17vh', rotation: 0, opacity: 0 });
-      gsap.set(traj, { x: 0, y: 0, z: 0, opacity: 0 });
-      gsap.set(rot, { rotationX: 90, rotationY: 0, rotationZ: 0 });
-      gsap.set(scaleWrap, { scale: 0.52, opacity: 1 });
-      gsap.set(edgeSpec, { left: '-44%', opacity: 0.9 });
-      if (rim) gsap.set(rim, { opacity: 0.35 });
-      gsap.set(glare, { left: '-65%', opacity: 0 });
-      gsap.set(controls, { opacity: 0, y: 12, pointerEvents: 'none' });
-      gsap.set(dot, { scale: 0, opacity: 0 });
-      gsap.set(wash, { opacity: 0 });
+      const screenShade = section.querySelector('.showreel__screen-shade');
+      const floor = section.querySelector('.showreel__shadow');
+      gsap.set([topLine, botLine], { xPercent: -50, yPercent: -50 });
+      gsap.set(topLine, { y: '-17vh' });
+      gsap.set(botLine, { y: '17vh' });
+      const camera = section.querySelector('.showreel__scene');
+      const rails = section.querySelectorAll('.showreel__rail');
+      gsap.set(traj, { xPercent: 0, yPercent: 0, z: -120 });
+      syncPhoneRotation();
+      gsap.set(scaleWrap, { scale: () => window.innerWidth < 650 ? 0.46 : 0.68 });
+      gsap.set(controls, { autoAlpha: 0, y: 8 });
+      gsap.set(screenShade, { opacity: 1 });
 
-      // Pre-pin entry: opposing typography settles + mysterious metallic edge materializes
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 85%',
-            end: 'top top',
-            scrub: 0.55,
-          },
-        })
-        .to(topLine, { x: 0, opacity: 1, ease: 'power2.out' }, 0)
-        .to(botLine, { x: 0, opacity: 1, ease: 'power2.out' }, 0)
-        .to(traj, { opacity: 1, ease: 'power2.out' }, 0.15);
+      const entry = gsap.timeline();
+      entry.from(topLine, { x: '-9vw', autoAlpha: 0, duration: 0.18 }, 0)
+        .from(botLine, { x: '9vw', autoAlpha: 0, duration: 0.18 }, 0)
+        .from([traj, floor], { autoAlpha: 0, duration: 0.12 }, 0.06);
 
-      /**
-       * Pinned Master Timeline (+=420% scroll runway)
-       * Entrance Phases 01–05 span 0.00 -> 0.62 (mapped 0–100% of entrance):
-       *   Phase 01 (0–12%   -> 0.000–0.074): Mysterious edge + travelling specular highlight
-       *   Phase 02 (12–25%  -> 0.074–0.155): Anticipation dip + backward Z + asymmetric tilt
-       *   Phase 03 (25–55%  -> 0.155–0.341): Whimsical S-curve swoop + 12deg lean + type displacement
-       *   Phase 04 (55–80%  -> 0.341–0.496): Counter-rotation + 4% scale overshoot
-       *   Phase 05 (80–100% -> 0.496–0.620): Resolve axes to 0deg + settle into 9:16 cinema frame
-       * Cinema Hold: 0.620 -> 0.800 (controls visible, subtle background typography drift)
-       * Exit:        0.800 -> 1.000 (contraction into Cliqover red dot + white wash to #method)
-       */
-      const master = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: '+=420%',
-          pin: stage,
-          scrub: 0.85,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
+      // The rail catches the light before the glass faces the viewer.
+      const master = gsap.timeline({ onUpdate() {
+        const progress = this.progress();
+        revealProgressRef.current = progress;
+        phoneScreenRef.current?.color.setScalar(Math.max(0, Math.min(1, (progress - 0.535) / 0.075)));
+        const open = progress >= 0.55 && progress < 0.84;
+        if (playbackWindow.current === open) return;
+        playbackWindow.current = open;
+        const film = videoRef.current;
+        if (!film) return;
+        if (!open) film.pause();
+        else if (!userPaused.current) film.play().catch(() => {});
+      } });
+      // One continuous track. The rail leads the bank and the glass turns last.
+      master.to(traj, {
+        motionPath: { path: [
+          { xPercent: 0, yPercent: 0 }, { xPercent: -13, yPercent: 12 },
+          { xPercent: 12, yPercent: 6 }, { xPercent: 17, yPercent: -2 },
+          { xPercent: 7, yPercent: -4 }, { xPercent: -1.2, yPercent: -0.7 },
+          { xPercent: 0, yPercent: 0 },
+        ], curviness: 1.15 },
+        duration: 0.56, ease: 'sine.inOut',
+      }, 0)
+        .to(traj, { z: 76, duration: 0.29, ease: 'sine.inOut' }, 0.10)
+        .to(traj, { z: 0, duration: 0.17, ease: 'sine.inOut' }, 0.39)
+        .to(camera, { perspectiveOrigin: '60% 43%', duration: 0.3, ease: 'sine.inOut' }, 0.05)
+        .to(camera, { perspectiveOrigin: '50% 50%', duration: 0.22, ease: 'sine.inOut' }, 0.35)
+        .to(phoneRotationRef.current, { x: -6, y: -120, z: -81, duration: 0.15, ease: 'sine.inOut', onUpdate: syncPhoneRotation }, 0.055)
+        .to(phoneRotationRef.current, { y: -76, duration: 0.10, ease: 'sine.inOut', onUpdate: syncPhoneRotation }, 0.16)
+        .to(phoneRotationRef.current, { x: 9, y: 3, z: 2.4, duration: 0.27, ease: 'power2.inOut', onUpdate: syncPhoneRotation }, 0.205)
+        .to(phoneRotationRef.current, { x: 0, y: 0, z: 0, duration: 0.12, ease: 'sine.inOut', onUpdate: syncPhoneRotation }, 0.475)
+        .to(scaleWrap, { scale: 1, duration: 0.34, ease: 'sine.inOut' }, 0.18)
+        .fromTo(rails, { backgroundPosition: '50% 0%' }, { backgroundPosition: '50% 100%', duration: 0.39, ease: 'sine.inOut' }, 0.04)
+        .to(edgeSpec, { xPercent: 270, duration: 0.24, ease: 'sine.inOut' }, 0.05)
+        .fromTo(floor, { xPercent: -18, scaleX: 0.78 }, { xPercent: 8, scaleX: 0.46, opacity: 0.18, duration: 0.32, ease: 'sine.inOut' }, 0.05)
+        .fromTo(glare, { xPercent: 0, opacity: 0 }, { xPercent: 160, opacity: 0.85, duration: 0.17 }, 0.29)
+        .to(glare, { xPercent: 248, opacity: 0, duration: 0.13 }, 0.46)
+        .to(topLine, { x: '-30.5vw', y: '-11vh', scale: 0.88, duration: 0.32, ease: 'sine.inOut' }, 0.055)
+        .to(botLine, { x: '30.5vw', y: '12vh', scale: 0.96, duration: 0.30, ease: 'sine.inOut' }, 0.15)
+        .to(topSolid, { opacity: 0, duration: 0.15 }, 0.14)
+        .to(topStroke, { opacity: 0.42, duration: 0.15 }, 0.14)
+        .to(botSolid, { opacity: 0, duration: 0.15 }, 0.37)
+        .to(botStroke, { opacity: 0.52, duration: 0.15 }, 0.37)
+        .to(screenShade, { opacity: 0, duration: 0.075, ease: 'power2.inOut' }, 0.535)
+        .to(controls, { autoAlpha: 1, y: 0, duration: 0.045 }, 0.60)
+        .to(controls, { autoAlpha: 0, duration: 0.045 }, 0.79)
+        .to([floor, topLine, botLine], { autoAlpha: 0, duration: 0.11 }, 0.80)
+        .to(scaleWrap, { scale: 0.07, autoAlpha: 0, duration: 0.16, ease: 'power2.inOut' }, 0.82)
+        .to(wash, { opacity: 1, duration: 0.16, ease: 'sine.inOut' }, 0.84)
+        .to(dot, { opacity: 1, scale: 1, duration: 0.08 }, 0.92);
+      if (rim) master.fromTo(rim, { opacity: 0.35 }, { opacity: 1, backgroundPosition: '100% 80%', duration: 0.37 }, 0.08);
 
-      // --- INDEPENDENT LAYER 1: SPATIAL TRAJECTORY (traj) ---
-      master
-        // Phase 01 (0.000 -> 0.074): Edge poised at center
-        .fromTo(
-          traj,
-          { x: 0, y: 0, z: 0 },
-          { x: 0, y: 0, z: 0, duration: 0.074, ease: 'none', immediateRender: false },
-          0
-        )
-        // Phase 02 (0.074 -> 0.155): Anticipation downward dip & backward Z
-        .to(traj, { x: '-2.5vw', y: '4.5vh', z: -110, duration: 0.081, ease: 'power2.inOut' }, 0.074)
-        // Phase 03 (0.155 -> 0.341): Smooth asymmetric S-shaped spatial swoop
-        .to(
-          traj,
-          {
-            keyframes: [
-              { x: '7vw', y: '-1.5vh', z: 25, duration: 0.105, ease: 'power1.inOut' },
-              { x: '3.5vw', y: '-4.5vh', z: 75, duration: 0.081, ease: 'power1.out' },
-            ],
-          },
-          0.155
-        )
-        // Phase 04 (0.341 -> 0.496): Pass center gently into counter-position
-        .to(traj, { x: '-2.2vw', y: '1.2vh', z: 32, duration: 0.155, ease: 'power2.inOut' }, 0.341)
-        // Phase 05 (0.496 -> 0.620): Resolve cleanly to dead-center
-        .to(traj, { x: 0, y: 0, z: 0, duration: 0.124, ease: 'power3.out' }, 0.496);
-
-      // --- INDEPENDENT LAYER 2: 3D DEVICE ROTATION (rot) ---
-      master
-        // Phase 01 (0.000 -> 0.074): Pure horizontal edge (90deg)
-        .fromTo(
-          rot,
-          { rotationX: 90, rotationY: 0, rotationZ: 0 },
-          { rotationX: 90, rotationY: 0, rotationZ: 0, duration: 0.074, ease: 'none', immediateRender: false },
-          0
-        )
-        // Phase 02 (0.074 -> 0.155): Subtle asymmetric tilt gathering momentum
-        .to(rot, { rotationX: 97, rotationY: -9, rotationZ: -4, duration: 0.081, ease: 'power2.inOut' }, 0.074)
-        // Phase 03 (0.155 -> 0.341): Reveal screen + 12deg sideways lean
-        .to(
-          rot,
-          {
-            keyframes: [
-              { rotationX: 56, rotationY: -18, rotationZ: 12, duration: 0.10, ease: 'power1.inOut' },
-              { rotationX: 18, rotationY: -7, rotationZ: 10, duration: 0.086, ease: 'power1.out' },
-            ],
-          },
-          0.155
-        )
-        // Phase 04 (0.341 -> 0.496): Restrained counter-rotation in opposite direction
-        .to(rot, { rotationX: -6, rotationY: 5, rotationZ: -4, duration: 0.155, ease: 'power2.inOut' }, 0.341)
-        // Phase 05 (0.496 -> 0.620): Resolve all rotational axes to 0deg
-        .to(rot, { rotationX: 0, rotationY: 0, rotationZ: 0, duration: 0.124, ease: 'power3.out' }, 0.496);
-
-      // --- INDEPENDENT LAYER 3: SCALE (scaleWrap — uniform scale, zero scaleY compression) ---
-      master
-        .fromTo(
-          scaleWrap,
-          { scale: 0.52 },
-          { scale: 0.52, duration: 0.074, ease: 'none', immediateRender: false },
-          0
-        )
-        .to(scaleWrap, { scale: 0.48, duration: 0.081, ease: 'power2.inOut' }, 0.074)
-        .to(scaleWrap, { scale: 0.86, duration: 0.186, ease: 'power2.inOut' }, 0.155)
-        // Phase 04: Restrained 4% scale overshoot
-        .to(scaleWrap, { scale: 1.04, duration: 0.155, ease: 'power2.out' }, 0.341)
-        // Phase 05: Settle into 1.00 cinema hero frame
-        .to(scaleWrap, { scale: 1, duration: 0.124, ease: 'power3.out' }, 0.496)
-        // Exit (0.800 -> 1.000): Contract into Cliqover red dot
-        .to(scaleWrap, { scale: 0.1, opacity: 0, duration: 0.2, ease: 'power3.inOut' }, 0.8);
-
-      // --- INDEPENDENT LAYER 4: REFLECTIONS (metallic edge specular + screen glare) ---
-      master
-        // Phase 01–02: Travelling specular highlight along metallic edge
-        .fromTo(
-          edgeSpec,
-          { left: '-44%', opacity: 0.95 },
-          { left: '105%', opacity: 0.75, duration: 0.155, ease: 'power1.inOut', immediateRender: false },
-          0
-        )
-        // Phase 03–05: Screen glass glare & titanium rim sweep synchronized with device turn
-        .fromTo(
-          glare,
-          { left: '-65%', opacity: 0 },
-          {
-            keyframes: [
-              { left: '12%', opacity: 0.85, duration: 0.16, ease: 'power1.inOut' },
-              { left: '95%', opacity: 0, duration: 0.18, ease: 'power2.out' },
-            ],
-            immediateRender: false,
-          },
-          0.2
-        );
-
-      if (rim) {
-        master.fromTo(
-          rim,
-          { opacity: 0.32, backgroundPosition: '0% 0%' },
-          {
-            keyframes: [
-              { opacity: 0.85, backgroundPosition: '50% 40%', duration: 0.22, ease: 'power1.inOut' },
-              { opacity: 0.45, backgroundPosition: '100% 80%', duration: 0.2, ease: 'power2.out' },
-            ],
-            immediateRender: false,
-          },
-          0.16
-        );
-      }
-
-      // --- TYPOGRAPHY DISPLACEMENT, CINEMA HOLD & EXIT HANDOFF ---
-      // Physical lateral + vertical displacement as emerging phone clears the center axis
-      master
-        .fromTo(
-          topLine,
-          { y: '-17vh', x: '0vw', rotation: 0 },
-          {
-            keyframes: [
-              { y: '-22vh', x: '-16vw', rotation: -1.6, duration: 0.18, ease: 'power2.inOut' },
-              { y: '-18vh', x: '-25vw', rotation: 0, duration: 0.18, ease: 'power2.out' },
-            ],
-            immediateRender: false,
-          },
-          0.16
-        )
-        .fromTo(
-          botLine,
-          { y: '17vh', x: '0vw', rotation: 0 },
-          {
-            keyframes: [
-              { y: '22vh', x: '16vw', rotation: 1.6, duration: 0.18, ease: 'power2.inOut' },
-              { y: '18vh', x: '25vw', rotation: 0, duration: 0.18, ease: 'power2.out' },
-            ],
-            immediateRender: false,
-          },
-          0.16
-        )
-        .to([topSolid, botSolid], { opacity: 0, duration: 0.2, ease: 'power1.inOut' }, 0.2)
-        .to([topStroke, botStroke], { opacity: 0.56, duration: 0.22, ease: 'power1.inOut' }, 0.22)
-
-        // Phase 05 / Cinema (0.58 -> 0.80): Reveal playback controls + subtle lateral drift
-        .to(
-          controls,
-          { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.08, ease: 'power2.out' },
-          0.58
-        )
-        .to(topLine, { x: '-27vw', duration: 0.22, ease: 'none' }, 0.58)
-        .to(botLine, { x: '27vw', duration: 0.22, ease: 'none' }, 0.58)
-
-        // Exit (0.80 -> 1.00): Fade controls & type, wash white, bloom Cliqover red dot into #method
-        .to(
-          controls,
-          { opacity: 0, y: 10, pointerEvents: 'none', duration: 0.06, ease: 'power2.in' },
-          0.79
-        )
-        .to([topLine, botLine], { opacity: 0, duration: 0.1, ease: 'power1.in' }, 0.8)
-        .to(wash, { opacity: 1, duration: 0.16, ease: 'power2.inOut' }, 0.84)
-        .to(dot, { scale: 1.35, opacity: 1, duration: 0.11, ease: 'power2.out' }, 0.85)
-        .to(dot, { scale: 0.75, opacity: 0.9, duration: 0.04, ease: 'power1.inOut' }, 0.96);
+      // The previous sticky section clears the viewport before the showreel entrance starts.
+      gsap.timeline({ scrollTrigger: {
+        trigger: section, start: 'top top', end: '+=301%', pin: stage,
+        scrub: 0.38, invalidateOnRefresh: true,
+      } }).add(entry, 0).add(master, '>');
     },
     { scope: sectionRef }
   );
@@ -391,6 +359,7 @@ export default function Showreel() {
       <div ref={stageRef} className="showreel__stage">
         <div ref={washRef} className="showreel__wash" aria-hidden="true" />
 
+        <span className="showreel__shadow" aria-hidden="true" />
         <h2 id="showreel-title" className="showreel__title" aria-label="Less talking. More showing.">
           <span ref={topLineRef} className="showreel__line showreel__line--top" aria-hidden="true">
             <span className="showreel__solid">
@@ -413,7 +382,8 @@ export default function Showreel() {
           <div ref={trajRef} className="showreel__traj">
             <div ref={rotRef} className="showreel__rot">
               <div ref={scaleRef} className="showreel__scale">
-                <div ref={frameRef} className="showreel__device">
+                <div className="showreel__device">
+                  <canvas ref={assetCanvasRef} className="showreel__asset" aria-hidden="true" onClick={togglePlay} />
                   {/* Milled Graphite Black Titanium chassis slices (5 optimized layers) */}
                   {[-6, -3, 0, 3, 6].map((z) => (
                     <span
@@ -424,6 +394,8 @@ export default function Showreel() {
                     />
                   ))}
 
+                  <span className="showreel__rail showreel__rail--left" aria-hidden="true" />
+                  <span className="showreel__rail showreel__rail--right" aria-hidden="true" />
                   {/* Tactile metallic side buttons */}
                   <span className="showreel__btn showreel__btn--action" aria-hidden="true" />
                   <span className="showreel__btn showreel__btn--vol-up" aria-hidden="true" />
@@ -445,7 +417,15 @@ export default function Showreel() {
                     <span className="showreel__antenna showreel__antenna--r" />
                     <span ref={edgeSpecRef} className="showreel__edge-spec" />
                   </span>
-                  <span className="showreel__face showreel__face--back" aria-hidden="true" />
+                  <span className="showreel__face showreel__face--back" aria-hidden="true">
+                    <span className="showreel__camera-plate">
+                      <span className="showreel__camera-lens" />
+                      <span className="showreel__camera-lens" />
+                      <span className="showreel__camera-lens" />
+                      <span className="showreel__camera-flash" />
+                    </span>
+                    <span className="showreel__back-mark" />
+                  </span>
 
                   {/* Front titanium bezel & screen + silver-grey directional rim */}
                   <div className="showreel__face showreel__face--front">
@@ -455,6 +435,7 @@ export default function Showreel() {
                       <div className="showreel__island" aria-hidden="true">
                         <span className="showreel__island-lens" />
                       </div>
+                      <span className="showreel__screen-shade" aria-hidden="true" />
                       <div ref={glareRef} className="showreel__glare" aria-hidden="true" />
                       {shouldLoadVideo && (
                         <video
@@ -463,13 +444,16 @@ export default function Showreel() {
                           src={SHOWREEL_MEDIA.src}
                           poster={SHOWREEL_MEDIA.poster}
                           aria-label={SHOWREEL_MEDIA.title}
-                          autoPlay
+                          autoPlay={playbackWindow.current && !userPaused.current}
+                          onPlay={() => setIsPlaying(true)}
+                          onPause={() => setIsPlaying(false)}
                           muted={isMuted}
+                          controls={isFullscreen}
                           loop
                           playsInline
-                          preload="none"
+                          preload="metadata"
                           onLoadedMetadata={handleLoadedMetadata}
-                          onClick={togglePlay}
+                          onClick={isFullscreen ? undefined : togglePlay}
                         />
                       )}
                     </div>

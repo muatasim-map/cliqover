@@ -26,6 +26,7 @@ export type Check = {
   severity: string | null;
   observedResult: string | null;
   evidence: string | null;
+  evidenceType?: string | null;
   businessImpact: string | null;
   relevantService: string | null;
   confidence: string | null;
@@ -47,8 +48,14 @@ export type Report = {
   priorityFindings: Check[];
   recommendedServices: { service: string; findingCount: number }[];
   providers: { id: string; name: string; status: string; message: string }[];
-  webVitals: Record<string, string | number | null>;
-  aiSummary?: { executiveSummary?: string; caveat?: string };
+  webVitals: Record<string, unknown>;
+  aiSummary?: {
+    executiveSummary?: string;
+    caveat?: string;
+    uiuxInterpretation?: string | null;
+    mobileInterpretation?: string | null;
+    conversionInterpretation?: string | null;
+  };
   metrics: Record<string, number | boolean | null>;
   scopeNote: string;
   limitations: string[];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Activity, ChartNoAxesColumnIncreasing, Clock3, Crosshair, Layers3, ListChecks } from 'lucide-react';
-import { Finding, ModuleRows, auditEnquiryMessage } from '@/app/labs/report';
+import { ExperienceResults, Finding, ModuleRows, auditEnquiryMessage } from '@/app/labs/report';
 import { label, measure, type Category, type Report } from '@/lib/labs/contract';
 import s from './labs.module.css';
 
@@ -94,6 +94,8 @@ export default function LabsDashboard({ report, scanning }: { report?: Report; s
       <h4><span><Layers3 aria-hidden="true" />Assessment matrix</span>{report && <span>{modules.length} modules</span>}</h4>
       {report ? <ModuleRows modules={modules} /> : <EmptyPanel message="Module status appears here." />}
     </section>
+    {report?.modules.some(module => module.id === 'mobile_experience' || module.id === 'conversion_design') &&
+      <section className={s.panel}><h4>Website experience</h4><ExperienceResults report={report} /></section>}
     <section className={s.panel}>
       <h4><span><ListChecks aria-hidden="true" />Observed gaps</span>{report && <span>{findings.length} shown</span>}</h4>
       {(activeCategory || activeSeverity) && <button className={s.resetView} type="button" onClick={() => { setCategory(''); setSeverity(''); }}>Clear filters</button>}

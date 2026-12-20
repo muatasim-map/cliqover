@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Terminal from '@/app/labs/terminal';
 import LabsDashboard from './LabsDashboard';
 import { Activity, Code2, Globe2, ScanLine, Search, Shield, Sparkles } from 'lucide-react';
@@ -19,13 +20,13 @@ export default function Labs() {
       {scanning ?? (
       <header className={s.header}>
         <div>
-          <p className={s.kicker}>Cliqover Labs</p>
+          <p className={s.kicker}><Image src="/images/logo/labs.svg" alt="" width={28} height={28} />Cliqover Labs</p>
           <h2 id="home-labs-title">Check what’s holding you <em>back<span aria-hidden="true">.</span></em></h2>
           <p>Discover what’s affecting your online visibility, website experience, and customer acquisition.</p>
           <form className={s.form} action="/labs" method="get" onSubmit={event => {
             event.preventDefault();
             const target = String(new FormData(event.currentTarget).get('url') ?? '').trim();
-            if (target) scan(target);
+            scan(target);
           }}>
             <input type="hidden" name="run" value="1" />
             <Globe2 size={18} aria-hidden="true" />
