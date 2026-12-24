@@ -94,3 +94,7 @@ export function asReport(value: unknown): Report | undefined {
   if (typeof data.auditId === 'string' && Array.isArray(data.categories) &&
       Array.isArray(data.modules) && Array.isArray(data.checks)) return data as Report;
 }
+
+export type SpecimenData = Pick<Report, 'overallScore' | 'finalUrl' | 'categories'> & {
+  checks: Pick<Check, 'id' | 'categoryId' | 'name' | 'status' | 'observedResult'>[];
+};

@@ -4,56 +4,9 @@ import { useRef, useState, type CSSProperties } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { STAGES } from '@/lib/method-stages';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-interface ProcessStage {
-  num: string;
-  discipline: string;
-  name: string;
-  description: string;
-  x: string;
-  y: string;
-}
-
-const STAGES: ProcessStage[] = [
-  {
-    num: '01',
-    discipline: 'RESEARCH & STRATEGY',
-    name: 'Discover',
-    description:
-      'Understand your business, your audience and the challenge before we create.',
-    x: '0',
-    y: '-1',
-  },
-  {
-    num: '02',
-    discipline: 'BRAND & INTERFACE',
-    name: 'Design',
-    description:
-      'Shape the strategy, identity and digital experience around your goals.',
-    x: '1',
-    y: '0',
-  },
-  {
-    num: '03',
-    discipline: 'CODE & MOTION',
-    name: 'Build',
-    description:
-      'Bring ideas to life through creativity, code, content and technology.',
-    x: '0',
-    y: '1',
-  },
-  {
-    num: '04',
-    discipline: 'LAUNCH & SCALE',
-    name: 'Grow',
-    description:
-      'Launch, measure, refine and turn good work into lasting growth.',
-    x: '-1',
-    y: '0',
-  },
-];
 
 /** method (S07): Editorial Orbit — vertical "HOW WE WORK." rail, radial progress ring, and active-only stage display */
 export default function Method() {
@@ -180,7 +133,7 @@ export default function Method() {
           gsap.fromTo(
             heading,
             { yPercent: travel * 110, scaleY: 1.14, opacity: 0 },
-            { yPercent: 0, scaleY: 1, opacity: 1, duration: 0.45, delay: 0.1, ease: 'power3.out', overwrite: 'auto' }
+            { yPercent: 0, scaleY: 1, opacity: 1, duration: 0.6, delay: 0.1, ease: 'back.out(1.6)', overwrite: 'auto' }
           );
           gsap.fromTo(
             desc,
@@ -195,7 +148,7 @@ export default function Method() {
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: '+=245%',
+          end: '+=150%',
           pin: pin,
           scrub: 0.35,
           anticipatePin: 1,
@@ -221,8 +174,8 @@ export default function Method() {
         if (idx === 0) return;
         const at = idx * 0.25;
         master
-          .to(station, { scale: 1.38, opacity: 1, duration: 0.05, ease: 'power2.out' }, at - 0.02)
-          .to(station, { scale: 1, opacity: 1, duration: 0.06, ease: 'power2.inOut' }, at + 0.03);
+          .to(station, { scale: 1.55, opacity: 1, duration: 0.05, ease: 'power2.out' }, at - 0.02)
+          .to(station, { scale: 1, opacity: 1, duration: 0.11, ease: 'elastic.out(1.2, 0.5)' }, at + 0.03);
       });
     },
     { scope: sectionRef }

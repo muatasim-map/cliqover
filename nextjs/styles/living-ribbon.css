@@ -1,4 +1,4 @@
-/* Living Ribbon band spanning #statement -> #capabilities (strictly clipped before #work) */
+/* Living Ribbon band spanning #statement -> #work */
 @layer template.sections {
   .living-ribbon-band {
     position: relative;

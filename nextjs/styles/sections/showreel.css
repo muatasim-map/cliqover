@@ -1,8 +1,8 @@
 /* section:showreel (S06): 5-phase 3D Edge-to-Face Reveal + Apple-keynote Graphite Black Titanium hardware */
 @layer template.sections {
-#showreel { position: relative; z-index: 4; background: var(--color-1); color: var(--color-2); overflow: clip; }
+#showreel { position: relative; z-index: 4; pointer-events: none; color: var(--color-2); overflow: clip; }
+#showreel .showreel__stage { pointer-events: auto; }
 #showreel .showreel__stage { position: relative; display: grid; place-items: center; width: 100%; height: 100svh; min-height: 580px; padding: clamp(82px, 9.6svh, 96px) var(--space-1) clamp(50px, 6.2svh, 62px); overflow: clip; background: var(--color-1); }
-#showreel .showreel__wash { position: absolute; inset: 0; z-index: 0; background: var(--color-2); opacity: 0; pointer-events: none; }
 
 /* Experimental monumental typography (solid + contour layers split horizontally around device) */
 #showreel .showreel__title { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; margin: 0; }
@@ -270,8 +270,8 @@
 @media (hover: hover) { #showreel .showreel__ctrl:hover { background: color-mix(in srgb, var(--color-2) 14%, transparent); } #showreel .showreel__ctrl[data-active="true"]:hover { background: var(--color-3); } }
 #showreel .showreel__ctrl:focus-visible { outline: 2px solid var(--color-3); outline-offset: 2px; }
 
-/* Connecting Cliqover red dot for Exit handoff into #method */
-#showreel .showreel__dot { position: absolute; left: 50%; top: 50%; z-index: 4; width: clamp(22px, 2.4vw, 34px); height: clamp(22px, 2.4vw, 34px); border-radius: var(--radius-2); background: var(--color-3); transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none; will-change: transform, opacity; }
+/* The drop of hero liquid the phone melts into; it lands on #method as the ring's runner */
+#showreel .showreel__drop { position: absolute; left: 0; top: 0; z-index: 4; width: 280px; height: 280px; border-radius: var(--radius-2); background: var(--color-3) url("/images/hero-sphere.jpg") center / cover; box-shadow: inset -14px -20px 44px rgb(20 0 0 / .6), inset 3px 3px 9px rgb(255 221 210 / .38); visibility: hidden; pointer-events: none; will-change: transform; }
 
 /* Graceful static fallback when visitor prefers reduced motion */
 @media (prefers-reduced-motion: reduce) {

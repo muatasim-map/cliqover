@@ -21,13 +21,18 @@ const SECTION_THEME: Record<string, LogoTheme> = {
   method: 'light',
   contact: 'light',
   footer: 'dark',
+  fold: 'dark',
+  build: 'light',
+  projects: 'dark',
+  steps: 'light',
 };
 
 /** navigation: fixed top bar with transparent adaptive Cliqover logo, section links, Start a project CTA, and phone menu */
-export default function Navigation() {
+export default function Navigation({ base = '' }: { /** '/' on pages other than the homepage, so section links lead back to it. */ base?: '' | '/' }) {
   const headerRef = useRef<HTMLElement>(null);
   const [logoTheme, setLogoTheme] = useState<LogoTheme>('dark');
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
 
   useGSAP(
     () => {
@@ -37,9 +42,9 @@ export default function Navigation() {
       const sections = Array.from(
         document.querySelectorAll<HTMLElement>('main [data-8b-section], footer[data-8b-section]')
       );
-      const showreelWash = document.querySelector<HTMLElement>('#showreel .showreel__wash');
       let currentTheme: LogoTheme = 'dark';
       let currentScrolled = false;
+      let currentActive = '';
       let rafId = 0;
 
       const syncAtProbe = () => {
@@ -51,17 +56,22 @@ export default function Navigation() {
         }
 
         let nextTheme: LogoTheme = currentTheme;
+        let nextActive = '';
 
         for (const section of sections) {
           const rect = section.getBoundingClientRect();
           if (rect.top <= probeY && rect.bottom > probeY) {
             const key = section.getAttribute('data-8b-section') ?? '';
+            if (['capabilities', 'work', 'labs', 'method'].includes(key)) {
+              nextActive = key;
+            }
             const mapped = SECTION_THEME[key];
             if (mapped) {
               nextTheme = mapped;
-              if (key === 'showreel' && showreelWash) {
-                const washOpacity = parseFloat(getComputedStyle(showreelWash).opacity || '0');
-                if (washOpacity >= 0.5) nextTheme = 'light';
+              // The showreel's dark stage has closed over the white process section beneath it.
+              if (section.hasAttribute('data-handoff')) {
+                nextTheme = 'light';
+                nextActive = 'method';
               }
             }
             break;
@@ -71,6 +81,10 @@ export default function Navigation() {
         if (nextTheme !== currentTheme) {
           currentTheme = nextTheme;
           setLogoTheme(nextTheme);
+        }
+        if (nextActive !== currentActive) {
+          currentActive = nextActive;
+          setActiveSection(nextActive);
         }
       };
 
@@ -104,7 +118,7 @@ export default function Navigation() {
       data-logo-theme={logoTheme}
       data-scrolled={isScrolled ? 'true' : 'false'}
     >
-      <a className="nav__brand" href="#hero" aria-label="Cliqover, back to the top">
+      <a className="nav__brand" href={base || '#hero'} aria-label={base ? 'Cliqover home' : 'Cliqover, back to the top'}>
         <span className="nav__logo-wrap">
           <img
             className="nav__logo-svg"
@@ -118,20 +132,23 @@ export default function Navigation() {
       <nav className="nav__links" aria-label="Main">
         <ul data-8b-items=":scope > li">
           <li>
-            <a className="m-link-2" href="#capabilities">Services</a>
+            <a className="m-link-2" href={`${base}#capabilities`} data-active={activeSection === 'capabilities' ? 'true' : undefined}>Services</a>
           </li>
           <li>
-            <a className="m-link-2" href="#work">Work</a>
+            <a className="m-link-2" href={`${base}#work`} data-active={activeSection === 'work' ? 'true' : undefined}>Work</a>
           </li>
           <li>
-            <a className="m-link-2" href="#method">Approach</a>
+            <a className="m-link-2" href={`${base}#labs`} data-active={activeSection === 'labs' ? 'true' : undefined}>Labs</a>
+          </li>
+          <li>
+            <a className="m-link-2" href={`${base}#method`} data-active={activeSection === 'method' ? 'true' : undefined}>Approach</a>
           </li>
         </ul>
       </nav>{" "}
       <a className="m-btn nav__cta" href="#contact">
         <span className="m-btn__label">Start a project</span>
       </a>{" "}
-      <NavMenu />
+      <NavMenu base={base} />
     </header>
   );
 }

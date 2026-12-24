@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import ProjectEnquiry from '@/components/ui/ProjectEnquiry';
+import ProjectEnquiry, { type ServiceId } from '@/components/ui/ProjectEnquiry';
 
 const SOCIALS = [
   { href: 'https://www.linkedin.com/company/cliqover/', label: 'LinkedIn' },
@@ -8,7 +8,7 @@ const SOCIALS = [
 ];
 
 /** contact (S08): Inline guided enquiry and direct contact links. */
-export default function Contact() {
+export default function Contact({ lead = 'Whatever you\'re planning next, let\'s talk about it.', services }: { lead?: string; /** Services to offer in the form; all of them unless given. */ services?: ServiceId[] }) {
   return (
     <section id="contact" data-8b-section="contact" aria-labelledby="contact-title" tabIndex={-1}>
       <header className="contact__header">
@@ -16,9 +16,9 @@ export default function Contact() {
           <span className="contact__line"><span className="contact__voice">Let&apos;s make it</span></span>{' '}
           <span className="contact__line contact__line--dark"><span className="contact__voice">happen<span className="m-dot">.</span></span></span>
         </h2>
-        <p className="contact__lead">Whatever you&apos;re planning next, let&apos;s talk about it.</p>
+        <p className="contact__lead">{lead}</p>
       </header>
-      <ProjectEnquiry />
+      <ProjectEnquiry services={services} />
       <div className="contact__grid">
         <div className="contact__info">
           <dl className="contact__places">

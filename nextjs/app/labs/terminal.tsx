@@ -4,24 +4,51 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image';
 import Link from 'next/link';
 import { Globe2 } from 'lucide-react';
-import LabsArtwork from '@/components/ui/LabsArtwork';
+import LabsSpecimen from '@/components/ui/LabsSpecimen';
+import { exampleAudit } from '@/lib/labs/example';
 import { asReport, label, object, type AuditFeedEntry, type AuditModuleProgress, type AuditStage, type AuditTelemetry, type Report } from '@/lib/labs/contract';
 import { AuditReport } from './report';
 import ScanConsole from './scan-console';
 import s from './terminal.module.css';
 
-const capabilities = [
-  'SEO Analysis', 'AI Search Readiness · GEO/AEO', 'Content Analysis', 'Accessibility Analysis',
-  'Website Security Analysis', 'Social Media Analysis', 'Marketing & Analytics Analysis',
-  'Customer Acquisition Analysis', 'Sitemap Analysis', 'Search Indexability', 'Structured Data Analysis',
-  'Broken Link Detection', 'Image Optimization Analysis', 'Website Technical Analysis', 'International Readiness',
-  'Mobile Website Experience', 'Conversion Design',
-];
+const MIN_CINEMATIC_MS = 8000;
+const MORPH_MS = 1650;
+
+type QueuedEvent =
+  | {
+      kind: 'stage';
+      stage: string;
+      status: string;
+      friendlyTitle: string;
+      detail?: string;
+      completedModules?: number;
+      totalModules?: number;
+      partialChecksCount?: number;
+      feedText: string;
+      tone: AuditFeedEntry['status'];
+    }
+  | {
+      kind: 'modules';
+      modules: AuditModuleProgress[];
+    }
+  | {
+      kind: 'module';
+      module: AuditModuleProgress;
+    }
+  | {
+      kind: 'feed';
+      id: string;
+      text: string;
+      tone: AuditFeedEntry['status'];
+    };
 
 export default function Terminal({ landing }: { landing?: (scan: (url: string) => void, error: string, lastUrl: string, cancelled: boolean, report: Report | undefined, scanning: ReactNode) => ReactNode } = {}) {
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
+  const [morphing, setMorphing] = useState(false);
+  const [reportReady, setReportReady] = useState(false);
   const [report, setReport] = useState<Report>();
+  const [morphReport, setMorphReport] = useState<Report>();
   const [stages, setStages] = useState<AuditStage[]>([]);
   const [modules, setModules] = useState<AuditModuleProgress[]>([]);
   const [feed, setFeed] = useState<AuditFeedEntry[]>([]);
@@ -29,20 +56,91 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState('');
   const [cancelled, setCancelled] = useState(false);
+
   const current = useRef<AbortController | null>(null);
   const entry = useRef<HTMLInputElement>(null);
   const scanStartRef = useRef(0);
   const lastCompletedRef = useRef(0);
   const lastChecksRef = useRef(0);
   const lastFeedKeyRef = useRef('');
+  const queueRef = useRef<QueuedEvent[]>([]);
+  const streamDoneRef = useRef(false);
+  const pendingReportRef = useRef<Report | undefined>(undefined);
+  const scoringQueuedRef = useRef(false);
+  const pumpTimerRef = useRef<number | null>(null);
+  const morphTimerRef = useRef<number | null>(null);
+  const reducedMotionRef = useRef(false);
+
+  const clearTimers = useCallback(() => {
+    if (pumpTimerRef.current !== null) {
+      window.clearTimeout(pumpTimerRef.current);
+      pumpTimerRef.current = null;
+    }
+    if (morphTimerRef.current !== null) {
+      window.clearTimeout(morphTimerRef.current);
+      morphTimerRef.current = null;
+    }
+  }, []);
+
+  const finishIntoMorph = useCallback((finalReport: Report) => {
+    if (current.current?.signal.aborted) return;
+    if (pumpTimerRef.current !== null) {
+      window.clearTimeout(pumpTimerRef.current);
+      pumpTimerRef.current = null;
+    }
+    queueRef.current = [];
+
+    if (reducedMotionRef.current) {
+      pendingReportRef.current = undefined;
+      setMorphReport(undefined);
+      setMorphing(false);
+      setReportReady(false);
+      setReport(finalReport);
+      current.current = null;
+      setBusy(false);
+      return;
+    }
+
+    setMorphReport(finalReport);
+    setTelemetry(prev => ({
+      completedModules: finalReport.modules.length || prev.completedModules,
+      totalModules: finalReport.modules.length || prev.totalModules,
+      partialChecksCount: finalReport.checks.length || prev.partialChecksCount,
+      pulseSeq: (prev.pulseSeq ?? 0) + 1,
+    }));
+    setMorphing(true);
+
+    morphTimerRef.current = window.setTimeout(() => {
+      morphTimerRef.current = null;
+      if (current.current?.signal.aborted) return;
+      pendingReportRef.current = undefined;
+      setMorphReport(undefined);
+      setMorphing(false);
+      setReportReady(false);
+      setReport(finalReport);
+      current.current = null;
+      setBusy(false);
+    }, MORPH_MS);
+  }, []);
+
+  const revealNow = useCallback(() => {
+    const finalReport = pendingReportRef.current;
+    if (!finalReport || morphTimerRef.current !== null) return;
+    finishIntoMorph(finalReport);
+  }, [finishIntoMorph]);
 
   useEffect(() => {
-    if (!busy) return;
-    const start = Date.now();
-    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    if (!busy || morphing) return;
+    const start = scanStartRef.current || Date.now();
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 500);
     return () => window.clearInterval(timer);
-  }, [busy]);
-  useEffect(() => () => current.current?.abort(), []);
+  }, [busy, morphing]);
+
+  useEffect(() => () => {
+    clearTimers();
+    current.current?.abort();
+  }, [clearTimers]);
+
   useEffect(() => { if (report) document.getElementById('labs-report')?.focus(); }, [report]);
   useEffect(() => {
     if (!busy && (error || cancelled)) {
@@ -57,11 +155,19 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
       setError('Enter a public website address to start your audit.');
       return;
     }
+
+    clearTimers();
     const controller = new AbortController();
     current.current = controller;
+    reducedMotionRef.current = typeof window !== 'undefined'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     setUrl(address);
     setBusy(true);
+    setMorphing(false);
+    setReportReady(false);
     setReport(undefined);
+    setMorphReport(undefined);
     setError('');
     setCancelled(false);
     setSeconds(0);
@@ -69,10 +175,16 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
     setModules([]);
     setFeed([]);
     setTelemetry({});
+
     scanStartRef.current = Date.now();
     lastCompletedRef.current = 0;
     lastChecksRef.current = 0;
     lastFeedKeyRef.current = '';
+    queueRef.current = [];
+    streamDoneRef.current = false;
+    pendingReportRef.current = undefined;
+    scoringQueuedRef.current = false;
+
     let result: Report | undefined;
     let streamFailure = false;
 
@@ -92,6 +204,148 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
       if (['warning', 'partial', 'partially_assessed', 'limited'].includes(status)) return 'warning';
       if (['unavailable', 'failed', 'error'].includes(status)) return 'unavailable';
       return 'info';
+    };
+
+    const applyEvent = (ev: QueuedEvent) => {
+      if (ev.kind === 'modules') {
+        setModules(ev.modules);
+        return;
+      }
+      if (ev.kind === 'module') {
+        setModules(previous => previous.some(item => item.id === ev.module.id)
+          ? previous.map(item => item.id === ev.module.id ? { ...item, ...ev.module } : item)
+          : [...previous, ev.module]);
+        return;
+      }
+      if (ev.kind === 'feed') {
+        pushFeed(ev.id, ev.text, ev.tone);
+        return;
+      }
+
+      const update: AuditStage = {
+        id: ev.stage,
+        title: ev.friendlyTitle,
+        status: ev.status,
+        detail: ev.detail,
+      };
+      setStages(previous => previous.some(item => item.id === ev.stage)
+        ? previous.map(item => item.id === ev.stage ? update : item)
+        : [...previous, update]);
+
+      const prevCompleted = lastCompletedRef.current;
+      const nextCompleted = typeof ev.completedModules === 'number' ? ev.completedModules : prevCompleted;
+      const nextChecks = typeof ev.partialChecksCount === 'number' ? ev.partialChecksCount : lastChecksRef.current;
+      const didPulse = nextCompleted > prevCompleted || ev.tone === 'complete';
+      lastCompletedRef.current = nextCompleted;
+      lastChecksRef.current = nextChecks;
+
+      setTelemetry(previous => ({
+        completedModules: typeof ev.completedModules === 'number' ? ev.completedModules : previous.completedModules,
+        totalModules: typeof ev.totalModules === 'number' ? ev.totalModules : previous.totalModules,
+        partialChecksCount: typeof ev.partialChecksCount === 'number' ? ev.partialChecksCount : previous.partialChecksCount,
+        pulseSeq: didPulse ? (previous.pulseSeq ?? 0) + 1 : previous.pulseSeq ?? 0,
+      }));
+
+      pushFeed(ev.stage, ev.feedText, ev.tone);
+    };
+
+    const schedulePump = (delay = 0) => {
+      if (pumpTimerRef.current !== null || controller.signal.aborted) return;
+      pumpTimerRef.current = window.setTimeout(() => {
+        pumpTimerRef.current = null;
+        if (controller.signal.aborted) return;
+
+        // Under reduced motion, drain immediately without artificial pacing
+        if (reducedMotionRef.current) {
+          while (queueRef.current.length > 0) {
+            applyEvent(queueRef.current.shift()!);
+          }
+          if (streamDoneRef.current && pendingReportRef.current) {
+            finishIntoMorph(pendingReportRef.current);
+          }
+          return;
+        }
+
+        const next = queueRef.current.shift();
+        if (next) {
+          applyEvent(next);
+          const remaining = queueRef.current.length;
+          const elapsed = Date.now() - scanStartRef.current;
+          const timeLeft = Math.max(0, MIN_CINEMATIC_MS - elapsed);
+
+          let nextDelay: number;
+          if (next.kind === 'modules' || next.kind === 'module') {
+            nextDelay = remaining > 6 ? 180 : 320;
+          } else if (next.kind === 'stage') {
+            nextDelay = streamDoneRef.current && remaining > 0
+              ? Math.max(450, Math.min(1100, Math.floor(timeLeft / (remaining + 1))))
+              : remaining > 4 ? 700 : 1000;
+          } else {
+            nextDelay = remaining > 5 ? 520 : 880;
+          }
+          schedulePump(nextDelay);
+          return;
+        }
+
+        // Queue is empty: if real report has arrived, gracefully close out the scoring chapter
+        if (streamDoneRef.current && pendingReportRef.current) {
+          const finalReport = pendingReportRef.current;
+          const elapsed = Date.now() - scanStartRef.current;
+
+          if (!scoringQueuedRef.current && elapsed < MIN_CINEMATIC_MS - 1200) {
+            scoringQueuedRef.current = true;
+            const totalMods = finalReport.modules.length;
+            const totalChecks = finalReport.checks.length;
+            const realCats = finalReport.categories.length;
+            queueRef.current.push({
+              kind: 'modules',
+              modules: finalReport.modules.map(m => ({
+                id: m.id,
+                name: m.name,
+                group: m.categoryId ? label(m.categoryId) : undefined,
+                status: m.status,
+                assessedCount: m.assessedCount,
+                checksCount: m.checksCount,
+              })),
+            });
+            queueRef.current.push({
+              kind: 'stage',
+              stage: 'scoring',
+              status: 'running',
+              friendlyTitle: 'Digital fingerprint',
+              detail: `Synthesizing ${realCats} diagnostic categories from ${totalChecks} checks.`,
+              completedModules: totalMods,
+              totalModules: totalMods,
+              partialChecksCount: totalChecks,
+              feedText: `Synthesizing ${realCats} diagnostic categories from ${totalChecks} checks.`,
+              tone: 'active',
+            });
+            schedulePump(350);
+            return;
+          }
+
+          const remainingMs = MIN_CINEMATIC_MS - elapsed;
+          if (remainingMs > 200) {
+            pumpTimerRef.current = window.setTimeout(() => {
+              pumpTimerRef.current = null;
+              if (!controller.signal.aborted && pendingReportRef.current) {
+                finishIntoMorph(pendingReportRef.current);
+              }
+            }, Math.min(remainingMs, 2600));
+          } else {
+            finishIntoMorph(finalReport);
+          }
+        }
+      }, delay);
+    };
+
+    const enqueue = (ev: QueuedEvent) => {
+      if (reducedMotionRef.current) {
+        applyEvent(ev);
+        return;
+      }
+      queueRef.current.push(ev);
+      schedulePump(queueRef.current.length === 1 ? 60 : undefined);
     };
 
     function receive(value: unknown) {
@@ -115,7 +369,6 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
       const detailText = [packet.message, packet.summary, packet.detail, packet.observation, data.message, data.summary, data.detail]
         .find(item => typeof item === 'string' && item.trim().length > 0) as string | undefined;
 
-      // Capture genuine module-level progress arrays or individual module updates if streamed
       const rawModules = Array.isArray(packet.modules) ? packet.modules : Array.isArray(data.modules) ? data.modules : null;
       if (rawModules) {
         const parsed: AuditModuleProgress[] = rawModules.flatMap(item => {
@@ -130,73 +383,61 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
             checksCount: typeof m.checksCount === 'number' ? m.checksCount : undefined,
           }];
         });
-        if (parsed.length) setModules(parsed);
+        if (parsed.length) enqueue({ kind: 'modules', modules: parsed });
       }
 
       const moduleId = packet.moduleId ?? data.moduleId;
       if (typeof moduleId === 'string' && typeof status === 'string') {
         const modName = typeof packet.moduleName === 'string' ? packet.moduleName : typeof rawTitle === 'string' ? rawTitle : label(moduleId);
         const modGroup = typeof packet.categoryId === 'string' ? label(packet.categoryId) : typeof stage === 'string' ? label(stage) : undefined;
-        setModules(previous => {
-          const next: AuditModuleProgress = {
+        enqueue({
+          kind: 'module',
+          module: {
             id: moduleId,
             name: modName,
             group: modGroup,
             status,
             assessedCount: typeof packet.assessedCount === 'number' ? packet.assessedCount : undefined,
             checksCount: typeof packet.checksCount === 'number' ? packet.checksCount : undefined,
-          };
-          return previous.some(item => item.id === moduleId)
-            ? previous.map(item => item.id === moduleId ? { ...item, ...next } : item)
-            : [...previous, next];
+          },
         });
       }
 
       if ((type === 'stage' || type === 'partial' || type === 'module') && typeof stage === 'string' && typeof status === 'string') {
         const friendlyTitle = typeof rawTitle === 'string' ? rawTitle : label(stage);
-        const update: AuditStage = {
-          id: stage,
-          title: friendlyTitle,
-          status,
-          detail: detailText,
-        };
-        setStages(previous => previous.some(item => item.id === stage)
-          ? previous.map(item => item.id === stage ? update : item)
-          : [...previous, update]);
-
-        const prevCompleted = lastCompletedRef.current;
-        const prevChecks = lastChecksRef.current;
-        const nextCompleted = typeof completedModules === 'number' ? completedModules : prevCompleted;
-        const nextChecks = typeof partialChecksCount === 'number' ? partialChecksCount : prevChecks;
-        const didPulse = nextCompleted > prevCompleted || statusTone(status) === 'complete';
-        lastCompletedRef.current = nextCompleted;
-        lastChecksRef.current = nextChecks;
-
-        setTelemetry(previous => ({
-          completedModules: typeof completedModules === 'number' ? completedModules : previous.completedModules,
-          totalModules: typeof totalModules === 'number' ? totalModules : previous.totalModules,
-          partialChecksCount: typeof partialChecksCount === 'number' ? partialChecksCount : previous.partialChecksCount,
-          pulseSeq: didPulse ? (previous.pulseSeq ?? 0) + 1 : previous.pulseSeq ?? 0,
-        }));
-
-        // Verified feed line from genuine streamed event only
         const tone = statusTone(status);
-        if (detailText) {
-          pushFeed(stage, detailText, tone);
-        } else if (type === 'partial' && nextChecks > prevChecks) {
-          pushFeed(stage, `${friendlyTitle} · ${nextChecks} checks reported`, tone);
-        } else if (tone === 'complete') {
-          pushFeed(stage, `${friendlyTitle} completed`, 'complete');
-        } else if (tone === 'warning' || tone === 'unavailable') {
-          pushFeed(stage, `${friendlyTitle} · ${label(status)}`, tone);
-        } else {
-          pushFeed(stage, `${friendlyTitle} underway`, 'active');
-        }
+        const feedText = detailText
+          ? detailText
+          : type === 'partial' && typeof partialChecksCount === 'number'
+            ? `${friendlyTitle} · ${partialChecksCount} checks reported`
+            : tone === 'complete'
+              ? `${friendlyTitle} completed`
+              : tone === 'warning' || tone === 'unavailable'
+                ? `${friendlyTitle} · ${label(status)}`
+                : `${friendlyTitle} underway`;
+
+        enqueue({
+          kind: 'stage',
+          stage,
+          status,
+          friendlyTitle,
+          detail: detailText,
+          completedModules: typeof completedModules === 'number' ? completedModules : undefined,
+          totalModules: typeof totalModules === 'number' ? totalModules : undefined,
+          partialChecksCount: typeof partialChecksCount === 'number' ? partialChecksCount : undefined,
+          feedText,
+          tone,
+        });
         return;
       }
 
       if (detailText) {
-        pushFeed(type || 'status', detailText, statusTone(typeof status === 'string' ? status : 'info'));
+        enqueue({
+          kind: 'feed',
+          id: type || 'status',
+          text: detailText,
+          tone: statusTone(typeof status === 'string' ? status : 'info'),
+        });
       }
     }
 
@@ -236,18 +477,48 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
         streamFailure = true;
         throw new Error('The connection ended before the assessment arrived. Please try again.');
       }
-      if (!controller.signal.aborted) setReport(result);
+
+      if (!controller.signal.aborted) {
+        pendingReportRef.current = result;
+        streamDoneRef.current = true;
+        setReportReady(true);
+        if (reducedMotionRef.current) {
+          finishIntoMorph(result);
+        } else {
+          schedulePump(120);
+        }
+      }
     } catch (cause) {
+      clearTimers();
+      queueRef.current = [];
+      streamDoneRef.current = false;
+      pendingReportRef.current = undefined;
       if (!controller.signal.aborted) {
         setError(streamFailure && cause instanceof Error ? cause.message : 'The diagnostic connection was interrupted. Please try again.');
-      }
-    } finally {
-      if (current.current === controller) {
-        current.current = null;
-        setBusy(false);
+        setReportReady(false);
+        setMorphing(false);
+        setMorphReport(undefined);
+        if (current.current === controller) {
+          current.current = null;
+          setBusy(false);
+        }
       }
     }
-  }, []);
+  }, [clearTimers, finishIntoMorph]);
+
+  const cancelScan = useCallback(() => {
+    clearTimers();
+    queueRef.current = [];
+    streamDoneRef.current = false;
+    pendingReportRef.current = undefined;
+    setCancelled(true);
+    setMorphing(false);
+    setReportReady(false);
+    setMorphReport(undefined);
+    current.current?.abort();
+    current.current = null;
+    setBusy(false);
+  }, [clearTimers]);
 
   useEffect(() => {
     if (landing) return;
@@ -267,7 +538,11 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
   }, [scan, landing]);
 
   function reset() {
+    clearTimers();
     setReport(undefined);
+    setMorphReport(undefined);
+    setMorphing(false);
+    setReportReady(false);
     setUrl('');
     setError('');
     setCancelled(false);
@@ -275,7 +550,19 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
   }
 
   const scanning = busy
-    ? <ScanConsole url={url} stages={stages} modules={modules} feed={feed} telemetry={telemetry} seconds={seconds} cancel={() => { setCancelled(true); current.current?.abort(); }} />
+    ? <ScanConsole
+        url={url}
+        stages={stages}
+        modules={modules}
+        feed={feed}
+        telemetry={telemetry}
+        seconds={seconds}
+        cancel={cancelScan}
+        morphing={morphing}
+        morphReport={morphReport}
+        reportReady={reportReady}
+        revealNow={revealNow}
+      />
     : undefined;
 
   if (landing) return landing(scan, error, url, cancelled, report, scanning);
@@ -297,7 +584,6 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
       <section className={s.intro}>
         <p className={s.eyebrow}>Website diagnostics</p>
         <h1>What’s holding your website back<span className={s.question}>?</span></h1>
-        <p className={s.introLead}>Discover where your site stands on search visibility, AI readiness, user experience, and security — and what you may be missing.</p>
         <form className={s.form} onSubmit={event => { event.preventDefault(); void scan(url); }} aria-busy={busy}>
           <Globe2 className={s.formIcon} size={18} aria-hidden="true" />
           <input ref={entry} id="labs-url" type="text" inputMode="url" autoCapitalize="none" autoComplete="url" spellCheck={false} maxLength={2048} placeholder="example.com" aria-label="Website address" required value={url} onChange={e => setUrl(e.target.value)} aria-describedby={error ? 'labs-entry-feedback' : undefined} />
@@ -305,14 +591,13 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
         </form>
         <ul className={s.trustRow} aria-label="Audit details">
           <li>Public website</li>
-          <li>~20–40 seconds</li>
+          <li>Results in under a minute</li>
           <li>No sign-up required</li>
         </ul>
         {error && <p className={s.entryError} id="labs-entry-feedback" role="alert">{error}</p>}
         {cancelled && <p className={s.entryNotice} role="status">Scan cancelled. You can edit the address or try again.</p>}
       </section>
-      <div className={s.art}><LabsArtwork /></div>
-      <section className={s.capabilities}><h2>What we assess</h2><ul>{capabilities.map(c => <li key={c}>{c}</li>)}</ul></section>
+      <div className={s.example}><LabsSpecimen data={exampleAudit} example /></div>
     </div>}
   </main>;
 }

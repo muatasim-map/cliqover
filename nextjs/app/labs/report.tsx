@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Accessibility, Activity, ChartNoAxesColumnIncreasing, CodeXml, FileSearch, FileText,
   Globe2, ImageIcon, LayoutTemplate, MapPin, MessageSquare, Network, Printer, ScanLine,
   Search, Settings2, Share2, ShieldCheck, Smartphone, Sparkles, Target, Unlink, type LucideIcon,
 } from 'lucide-react';
 import { label, measure, type Category, type Check, type Report } from '@/lib/labs/contract';
+import LabsSpecimen from '@/components/ui/LabsSpecimen';
 import s from './terminal.module.css';
 
 const moduleIcons: Partial<Record<string, LucideIcon>> = {
@@ -65,80 +66,32 @@ export function sendLabsEnquiry(message: string, embedded: boolean) {
   }
 }
 
-const point = (i: number, n: number, radius: number) => {
-  const angle = 2 * Math.PI * i / n - Math.PI / 2;
-  return [110 + Math.cos(angle) * radius, 110 + Math.sin(angle) * radius];
-};
-
-function Radar({ categories, selected, select, contactHref, onAskCategory }: {
-  categories: Category[];
-  selected: string;
-  select: (id: string) => void;
-  contactHref: string;
-  onAskCategory: (cat: Category) => void;
-}) {
-  const count = categories.length;
-  const width = 0.79 / count;
-  const xy = (index: number, r: number) => point(index, count, r).join(' ');
-  return <div className={s.radar}>
-    {count > 0 && <svg className={s.radarReveal} viewBox="0 0 220 220" role="group" aria-label="Digital fingerprint category scores">
-      {[30, 47, 66, 85, 102].map(r => <circle key={r} cx="110" cy="110" r={r} fill="none" stroke="currentColor" opacity=".21" />)}
-      {categories.map((c, i) => {
-        const available = typeof c.score === 'number';
-        const r = available ? 34 + 0.64 * Math.max(0, Math.min(100, c.score!)) : 98;
-        const a = i - width / 2;
-        const b = i + width / 2;
-        const d = ['M', xy(a, 30), 'L', xy(a, r), 'A', r, r, 0, 0, 1, xy(b, r), 'L', xy(b, 30), 'A', 30, 30, 0, 0, 0, xy(a, 30), 'Z'].join(' ');
-        const toggle = () => select(c.id === selected ? '' : c.id);
-        return <path key={c.id} d={d} className={s.segment} role="button" tabIndex={0}
-          data-available={available} aria-pressed={c.id === selected} aria-label={c.label + ' · ' + measure(c.score)}
-          onClick={toggle} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); } }} />;
-      })}
-    </svg>}
-    <div className={s.legend} aria-label="Filter report by category">
-      <button type="button" aria-pressed={!selected} onClick={() => select('')}><span>All categories</span></button>
-      {categories.map(c => (
-        <div className={s.legendItem} key={c.id}>
-          <button type="button" aria-pressed={c.id === selected} onClick={() => select(c.id)}>
-            <span>{c.label}</span><b>{measure(c.score)}</b>
-          </button>
-          <a
-            className={s.askLink}
-            href={contactHref}
-            onClick={() => onAskCategory(c)}
-            aria-label={`Ask Cliqover about ${c.label}`}
-          >
-            Ask team →
-          </a>
-        </div>
-      ))}
-    </div>
-  </div>;
-}
-
 /**
  * Customer-facing, gap-focused Finding card:
  * Clearly communicates WHAT is missing and WHY it matters to the business —
  * without giving away technical DIY fix recipes — and invites them to connect with Cliqover.
  */
-export function Finding({ check, contactHref = '#contact', onAsk }: {
+export function Finding({ check, contactHref = '#contact', onAsk, staggerIndex = 0 }: {
   check: Check;
   contactHref?: string;
   onAsk?: () => void;
+  staggerIndex?: number;
 }) {
-  return <details className={s.finding}>
+  return <details className={s.finding} style={{ '--stagger-i': Math.min(staggerIndex, 14) } as React.CSSProperties}>
     <summary>
-      <strong>{check.name}</strong>
-      <span
-        className={s.findingStatus}
-        data-status={check.status}
-        data-severity={check.severity || undefined}
-      >
-        {label(check.status)}{check.severity && check.severity !== 'none' ? ' · ' + label(check.severity) : ''}
+      <strong className={s.findingTitle}>{check.name}</strong>
+      <span className={s.findingMeta}>
+        <span
+          className={s.findingStatus}
+          data-status={check.status}
+          data-severity={check.severity || undefined}
+        >
+          {label(check.status)}{check.severity && check.severity !== 'none' ? ' · ' + label(check.severity) : ''}
+        </span>
+        {check.evidenceType && Object.hasOwn(evidenceLabels, check.evidenceType) && (
+          <span className={s.evidenceTag}>{evidenceLabels[check.evidenceType]}</span>
+        )}
       </span>
-      {check.evidenceType && Object.hasOwn(evidenceLabels, check.evidenceType) && (
-        <span className={s.evidenceTag}>{evidenceLabels[check.evidenceType]}</span>
-      )}
     </summary>
     <div className={s.findingBody}>
       {check.observedResult && <p><b>What we observed</b> · {check.observedResult}</p>}
@@ -184,9 +137,9 @@ export function ExperienceResults({ report, contactHref, onAskCheck }: {
 }
 
 export function ModuleRows({ modules }: { modules: Report['modules'] }) {
-  return modules.length ? <ul className={s.reportModules}>{modules.map(m => {
+  return modules.length ? <ul className={s.reportModules}>{modules.map((m, idx) => {
     const Icon = Object.hasOwn(moduleIcons, m.id) ? moduleIcons[m.id] ?? ScanLine : ScanLine;
-    return <li key={m.id} data-status={m.status}>
+    return <li key={m.id} data-status={m.status} style={{ '--stagger-i': Math.min(idx, 16) } as React.CSSProperties}>
       <Icon className={s.moduleIcon} aria-hidden="true" size={24} strokeWidth={1.9} />
       <strong>{m.name}</strong>
       <span className={s.moduleStatus}><i aria-hidden="true" />{label(m.status)}</span>
@@ -204,36 +157,7 @@ export function auditEnquiryMessage(report: Report) {
   ].join('\n').slice(0, 4000);
 }
 
-export function useScoreCount(target: number | null | undefined, duration = 680) {
-  const [val, setVal] = useState<number | null>(() => (typeof target === 'number' ? target : null));
-
-  useEffect(() => {
-    if (typeof target !== 'number' || !Number.isFinite(target)) {
-      setVal(null);
-      return;
-    }
-    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVal(target);
-      return;
-    }
-    const start = performance.now();
-    let raf = 0;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setVal(Math.round(target * eased));
-      if (t < 1) raf = requestAnimationFrame(step);
-    };
-    setVal(0);
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
-
-  return val;
-}
-
 export function AuditReport({ report, reset, embedded = false }: { report: Report; reset: () => void; embedded?: boolean }) {
-  const animatedScore = useScoreCount(report.overallScore);
   const [category, select] = useState('');
   const [severity, setSeverity] = useState('');
   const [all, setAll] = useState(false);
@@ -275,28 +199,11 @@ export function AuditReport({ report, reset, embedded = false }: { report: Repor
       </div>
     </section>
 
-    <div className={s.resultsGrid}>
-      <section className={s.panel + ' ' + s.scorePanel}>
-        <h2>Overall website score</h2>
-        <div className={s.scoreRow}>
-          <div className={s.score}>{typeof animatedScore === 'number' ? animatedScore : measure(report.overallScore)}{typeof report.overallScore === 'number' && <small> / 100</small>}</div>
-          <span className={s.statusPill} data-tone={band.tone}>{band.label}</span>
-        </div>
-        <p className={s.scoreDesc}>{report.scoreLabel}</p>
-        {report.aiSummary?.executiveSummary && <p>{report.aiSummary.executiveSummary}</p>}
-        <dl className={s.scoreMeta}>
-          <div><dt>Assessment coverage</dt><dd>{measure(report.overallCoveragePercent, '%')}</dd></div>
-          <div><dt>Missing / flagged items</dt><dd>{issues.length}</dd></div>
-          <div><dt>Scan duration</dt><dd>{typeof report.metrics?.durationMs === 'number' ? (report.metrics.durationMs / 1000).toFixed(2) + ' s' : 'Not measured'}</dd></div>
-        </dl>
-      </section>
-
-      <section className={s.panel}>
-        <h2>Digital fingerprint</h2>
-        <Radar categories={report.categories} selected={category} select={id => { select(id); setSeverity(''); }} contactHref={contactHref} onAskCategory={askCategory} />
-        {chosen && <p>{chosen.description} Coverage: {measure(chosen.coveragePercent, '%')} ({chosen.assessedCount}/{chosen.totalApplicableCount} applicable checks).</p>}
-      </section>
-    </div>
+    <section className={s.panel}>
+      <LabsSpecimen data={report} selected={category} onSelect={id => { select(id); setSeverity(''); }} askHref={contactHref} onAsk={askCategory} />
+      {report.aiSummary?.executiveSummary && <p>{report.aiSummary.executiveSummary}</p>}
+      <p className={s.scoreDesc}>{band.label} · {measure(report.overallCoveragePercent, '%')} of checks could be assessed · {issues.length} flagged{chosen ? ' in ' + chosen.label : ''}</p>
+    </section>
 
     {report.modules.some(module => module.id === 'mobile_experience' || module.id === 'conversion_design') && (
       <section className={s.panel}>
@@ -321,7 +228,7 @@ export function AuditReport({ report, reset, embedded = false }: { report: Repor
         )}
       </div>
       {findings.length
-        ? findings.map(c => <Finding key={c.id} check={c} contactHref={contactHref} onAsk={() => askCheck(c)} />)
+        ? findings.map((c, idx) => <Finding key={c.id} check={c} staggerIndex={idx} contactHref={contactHref} onAsk={() => askCheck(c)} />)
         : <p>{checks.length && !issues.length && !all && !severity ? 'No gaps were flagged in this view. Turn on Show all checks to review the assessment.' : 'No checks match these filters.'}</p>}
     </section>
 
@@ -362,5 +269,13 @@ export function AuditReport({ report, reset, embedded = false }: { report: Repor
       {report.aiSummary?.caveat && <p>{report.aiSummary.caveat}</p>}
       {(report.limitations ?? []).length > 0 && <ul>{report.limitations.map(item => <li key={item}>{item}</li>)}</ul>}
     </section>
+
+    <div className={s.stickyBar} role="region" aria-label="Report summary actions">
+      <div className={s.stickyInfo}>
+        <span className={s.stickyScore} data-tone={band.tone}>{measure(report.overallScore)}/100</span>
+        <span className={s.stickyUrl}>{report.finalUrl}</span>
+      </div>
+      <a className={s.primaryBtn} href={contactHref} onClick={discuss}>Fix these gaps ↗</a>
+    </div>
   </div>;
 }

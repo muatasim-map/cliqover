@@ -27,7 +27,6 @@ const SHOWREEL_MEDIA: ShowreelMediaConfig = {
 export default function Showreel() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const washRef = useRef<HTMLDivElement>(null);
   const topLineRef = useRef<HTMLSpanElement>(null);
   const botLineRef = useRef<HTMLSpanElement>(null);
 
@@ -46,7 +45,7 @@ export default function Showreel() {
   const phoneRotationRef = useRef({ x: 8, y: -137, z: -88 });
   const revealProgressRef = useRef(0);
   const controlsRef = useRef<HTMLDivElement>(null);
-  const dotRef = useRef<HTMLSpanElement>(null);
+  const dropRef = useRef<HTMLSpanElement>(null);
 
   const [aspectRatio, setAspectRatio] = useState<number>(SHOWREEL_MEDIA.initialAspectRatio ?? 9 / 16);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
@@ -236,7 +235,6 @@ export default function Showreel() {
 
       const section = sectionRef.current;
       const stage = stageRef.current;
-      const wash = washRef.current;
       const topLine = topLineRef.current;
       const botLine = botLineRef.current;
       const traj = trajRef.current;
@@ -246,12 +244,13 @@ export default function Showreel() {
       const rim = rimRef.current;
       const glare = glareRef.current;
       const controls = controlsRef.current;
-      const dot = dotRef.current;
+      const drop = dropRef.current;
+      const method = document.getElementById('method');
+      const runner = method?.querySelector<HTMLElement>('.method__runner');
 
       if (
         !section ||
         !stage ||
-        !wash ||
         !topLine ||
         !botLine ||
         !traj ||
@@ -260,7 +259,9 @@ export default function Showreel() {
         !edgeSpec ||
         !glare ||
         !controls ||
-        !dot
+        !drop ||
+        !method ||
+        !runner
       ) {
         return;
       }
@@ -283,6 +284,37 @@ export default function Showreel() {
       gsap.set(controls, { autoAlpha: 0, y: 8 });
       gsap.set(screenShade, { opacity: 1 });
 
+      // The process section waits underneath, so the film hands over to it without an empty screen in between.
+      method.style.marginTop = 'calc(-1 * max(100svh, 580px))';
+
+      // Exit: the phone melts into one drop of the hero's crimson, the dark stage closes in on it, and the drop
+      // lands on the process ring as its runner. The landing place is read live, so scroll lag can never miss it.
+      const exit = { grow: 0, close: 0, land: 0 };
+      const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+      const placeExit = () => {
+        const { grow, close, land } = exit;
+        const landed = land >= 1;
+        const leaving = grow > 0 && !landed;
+        stage.style.visibility = landed ? 'hidden' : '';
+        stage.style.pointerEvents = close > 0 ? 'none' : '';
+        drop.style.visibility = leaving ? 'visible' : 'hidden';
+        runner.style.opacity = close > 0 && !landed ? '0' : '';
+        section.toggleAttribute('data-handoff', close > 0.15); // the corners, where the logo sits, are white by then
+        if (!leaving) {
+          stage.style.clipPath = '';
+          return;
+        }
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const own = stage.getBoundingClientRect();
+        const goal = runner.getBoundingClientRect();
+        const x = mix(w / 2, goal.left + goal.width / 2 - own.left, land);
+        const y = mix(h / 2, goal.top + goal.height / 2 - own.top, land);
+        const r = mix(Math.min(w, h) * 0.17 * grow, runner.offsetWidth / 2, land);
+        drop.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) translate(-50%, -50%) rotate(${((1 - land) * -150).toFixed(2)}deg) scale(${((2 * r) / drop.offsetWidth).toFixed(4)})`;
+        stage.style.clipPath = close > 0 ? `circle(${mix(Math.hypot(w, h) / 2, Math.max(r - 0.5, 0), close).toFixed(2)}px at ${x.toFixed(2)}px ${y.toFixed(2)}px)` : '';
+      };
+
       const entry = gsap.timeline();
       entry.from(topLine, { x: '-9vw', autoAlpha: 0, duration: 0.18 }, 0)
         .from(botLine, { x: '9vw', autoAlpha: 0, duration: 0.18 }, 0)
@@ -290,7 +322,7 @@ export default function Showreel() {
 
       // The rail catches the light before the glass faces the viewer.
       const master = gsap.timeline({ onUpdate() {
-        const progress = this.progress();
+        const progress = this.time(); // the film's own beats, whatever the length of the exit after them
         revealProgressRef.current = progress;
         phoneScreenRef.current?.color.setScalar(Math.max(0, Math.min(1, (progress - 0.535) / 0.075)));
         const open = progress >= 0.55 && progress < 0.84;
@@ -336,15 +368,22 @@ export default function Showreel() {
         .to(controls, { autoAlpha: 0, duration: 0.045 }, 0.79)
         .to([floor, topLine, botLine], { autoAlpha: 0, duration: 0.11 }, 0.80)
         .to(scaleWrap, { scale: 0.07, autoAlpha: 0, duration: 0.16, ease: 'power2.inOut' }, 0.82)
-        .to(wash, { opacity: 1, duration: 0.16, ease: 'sine.inOut' }, 0.84)
-        .to(dot, { opacity: 1, scale: 1, duration: 0.08 }, 0.92);
+        .to(exit, { grow: 1, duration: 0.12, ease: 'back.out(2.2)', onUpdate: placeExit }, 0.89)
+        .to(exit, { close: 1, duration: 0.17, ease: 'power2.inOut', onUpdate: placeExit }, 0.93)
+        .to(exit, { land: 1, duration: 0.14, ease: 'power2.inOut', onUpdate: placeExit }, 0.98);
       if (rim) master.fromTo(rim, { opacity: 0.35 }, { opacity: 1, backgroundPosition: '100% 80%', duration: 0.37 }, 0.08);
 
       // The previous sticky section clears the viewport before the showreel entrance starts.
       gsap.timeline({ scrollTrigger: {
-        trigger: section, start: 'top top', end: '+=301%', pin: stage,
+        trigger: section, start: 'top top', end: '+=331%', pin: stage,
         scrub: 0.38, invalidateOnRefresh: true,
       } }).add(entry, 0).add(master, '>');
+
+      return () => {
+        method.style.marginTop = '';
+        runner.style.opacity = '';
+        stage.style.visibility = stage.style.clipPath = stage.style.pointerEvents = '';
+      };
     },
     { scope: sectionRef }
   );
@@ -357,8 +396,6 @@ export default function Showreel() {
       aria-labelledby="showreel-title"
     >
       <div ref={stageRef} className="showreel__stage">
-        <div ref={washRef} className="showreel__wash" aria-hidden="true" />
-
         <span className="showreel__shadow" aria-hidden="true" />
         <h2 id="showreel-title" className="showreel__title" aria-label="Less talking. More showing.">
           <span ref={topLineRef} className="showreel__line showreel__line--top" aria-hidden="true">
@@ -518,7 +555,7 @@ export default function Showreel() {
           </div>
         </div>
 
-        <span ref={dotRef} className="showreel__dot" aria-hidden="true" />
+        <span ref={dropRef} className="showreel__drop" aria-hidden="true" />
       </div>
     </section>
   );

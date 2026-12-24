@@ -1,16 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { SERVICE_PAGE } from '@/lib/site';
 
 const LINKS = [
   { href: '#capabilities', label: 'Services' },
+  { href: SERVICE_PAGE, label: 'Websites & apps' },
   { href: '#work', label: 'Work' },
+  { href: '#labs', label: 'Labs' },
   { href: '#method', label: 'Approach' },
   { href: '#contact', label: 'Let’s talk' }
 ];
 
 /** The Menu button and the phone menu overlay. */
-export default function NavMenu() {
+export default function NavMenu({ base = '' }: { base?: '' | '/' }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -54,7 +57,7 @@ export default function NavMenu() {
         <ul className="menu__list" data-8b-items=":scope > li">
           {LINKS.map(link => (
             <li key={link.href}>
-              <a href={link.href} onClick={() => { focusNext.current = null; window.motionKit?.wheel?.start(); setOpen(false); }}>{link.label}<span className="m-dot" aria-hidden="true" /></a>
+              <a href={link.href.startsWith('#') && link.href !== '#contact' ? base + link.href : link.href} onClick={() => { focusNext.current = null; window.motionKit?.wheel?.start(); setOpen(false); }}>{link.label}<span className="m-dot" aria-hidden="true" /></a>
             </li>
           ))}
         </ul>

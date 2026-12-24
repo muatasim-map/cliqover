@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { SERVICE_PAGE } from '@/lib/site';
 import ServiceMedia, { type ServiceMediaConfig } from '@/components/ui/ServiceMedia';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -13,6 +14,7 @@ interface ServiceItem {
   title: string;
   description: string;
   tags: string[];
+  link?: { href: string; label: string };
   media: ServiceMediaConfig;
 }
 
@@ -52,6 +54,7 @@ const SERVICES: ServiceItem[] = [
       'CMS',
       'API Integrations',
     ],
+    link: { href: SERVICE_PAGE, label: 'See websites and apps' },
     media: {
       kind: 'image',
       src: '/images/services/digital-development.jpg',
@@ -208,6 +211,21 @@ export default function Capabilities() {
           );
         }
 
+        // The picture lands with the hero's bounce
+        const stage = card.querySelector<HTMLElement>('.service__media-stage');
+        if (stage) {
+          gsap.fromTo(
+            stage,
+            { scale: 0.955 },
+            {
+              scale: 1,
+              duration: 1.3,
+              ease: 'elastic.out(1, 0.5)',
+              scrollTrigger: { trigger: stage, start: 'top 80%', toggleActions: 'play none none reverse' },
+            }
+          );
+        }
+
         // Staggered heading, description & capability tag reveals
         const textTargets = [num, title, desc].filter((el): el is HTMLElement => Boolean(el));
         if (textTargets.length > 0) {
@@ -217,9 +235,9 @@ export default function Capabilities() {
             {
               y: 0,
               opacity: 1,
-              duration: 0.65,
+              duration: 0.85,
               stagger: 0.07,
-              ease: 'power3.out',
+              ease: 'back.out(1.9)',
               scrollTrigger: {
                 trigger: card,
                 start: 'top 82%',
@@ -236,9 +254,9 @@ export default function Capabilities() {
             {
               y: 0,
               opacity: 1,
-              duration: 0.42,
+              duration: 0.6,
               stagger: 0.035,
-              ease: 'power2.out',
+              ease: 'back.out(2.4)',
               scrollTrigger: {
                 trigger: card,
                 start: 'top 76%',
@@ -274,6 +292,14 @@ export default function Capabilities() {
               </span>
               <h3 className="m-text-4 service__title">{service.title}</h3>
               <p className="m-text-5 service__line">{service.description}</p>
+              {service.link && (
+                <a className="m-link service__more" href={service.link.href}>
+                  <span className="m-link__label">{service.link.label}</span>
+                  <svg className="m-link__arrow" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M2 8h11M9 3.5 13.5 8 9 12.5" />
+                  </svg>
+                </a>
+              )}
               <ul className="service__tags" data-8b-items=":scope > li">
                 {service.tags.map((tag) => (
                   <li key={tag} className="m-badge">

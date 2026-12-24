@@ -1,9 +1,9 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { PortfolioSlug } from '@/lib/portfolio-projects';
+import { PORTFOLIO_PROJECTS } from '@/lib/portfolio-projects';
 
-export default function PortfolioCover({ slug }: { slug: PortfolioSlug }) {
+export default function PortfolioCover({ slug }: { slug: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [previewActive, setPreviewActive] = useState(false);
 
@@ -120,6 +120,27 @@ export default function PortfolioCover({ slug }: { slug: PortfolioSlug }) {
         <div className="pcover__layer p6__strip">
           <img src="/images/portfolio-lab/projects/blindbuy-mobile.png" alt="Blind Buy mobile showcase" loading="lazy" decoding="async" />
         </div>
+      </div>
+    );
+  }
+
+  if (slug !== 'sehrifinder') {
+    const project = PORTFOLIO_PROJECTS.find((item) => item.slug === slug);
+    const [desktop, phone] = project?.sources ?? [];
+    return (
+      <div className="pcover pcover--auto" style={{ background: project?.background }}>
+        {desktop && (
+          <div className="pcover__layer pauto__desktop">
+            <img src={desktop.src} alt={desktop.alt} loading="lazy" decoding="async" />
+          </div>
+        )}
+        {phone && (
+          <div className="pcover__layer pcover__phone pauto__phone">
+            <div className="pcover__phone-screen">
+              <img src={phone.src} alt={phone.alt} loading="lazy" decoding="async" />
+            </div>
+          </div>
+        )}
       </div>
     );
   }

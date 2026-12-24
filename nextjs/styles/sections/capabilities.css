@@ -5,7 +5,9 @@
 #capabilities .capabilities__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; margin-bottom: clamp(40px, 7vh, 80px); }
 #capabilities .capabilities__title-inner { display: inline-block; will-change: transform, font-weight, letter-spacing; }
 #capabilities .capabilities__lead { max-width: 27rem; color: var(--color-5); will-change: transform, opacity; }
-#capabilities .capabilities__deck { display: grid; gap: 20px; }
+/* The gap is where the ribbon shows between the cards (measured by lib/hero/ribbon-path.ts) */
+#capabilities .capabilities__deck { display: grid; gap: clamp(76px, 15svh, 144px); }
+@media (prefers-reduced-motion: reduce) { #capabilities .capabilities__deck { gap: 20px; } }
 #capabilities .service { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: clamp(18px, 2.4vw, 34px); overflow: hidden; box-shadow: 0 -22px 58px rgba(8, 7, 11, 0.58), 0 18px 46px rgba(8, 7, 11, 0.44), 0 0 0 1px rgba(255, 255, 255, 0.05); }
 #capabilities .service__text { display: flex; flex-direction: column; gap: 14px; }
 #capabilities .service__num { color: var(--color-3); letter-spacing: 0.14em; font-variant-numeric: tabular-nums; will-change: transform, opacity; }
@@ -14,12 +16,17 @@
 #capabilities .service__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; color: var(--color-6); }
 #capabilities .service__tags > li { will-change: transform, opacity; }
 #capabilities .service__media-stage { perspective: 1200px; min-height: 0; }
-#capabilities .service__media-parallax { width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+#capabilities .service__media-parallax { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
 #capabilities .service__media { overflow: hidden; border-radius: var(--radius-3); aspect-ratio: 16 / 10; }
 #capabilities .service__media img, #capabilities .service__media video, #capabilities .service__interactive { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
 #capabilities .service[data-service="ai-automation"] .service__media { position: relative; background: #ede3de; }
 #capabilities .service[data-service="ai-automation"] .service__media::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 42px rgba(42, 24, 20, 0.12); background: radial-gradient(circle at 50% 48%, transparent 56%, rgba(62, 42, 36, 0.08) 100%); }
 #capabilities .service[data-service="ai-automation"] .service__media img { object-fit: contain; filter: brightness(0.945) contrast(1.035) saturate(0.94); }
+/* The ribbon's light on the card being read (--light-x and --light-y follow it, set by LivingRibbon.tsx) */
+#capabilities .service { transition: box-shadow 0.7s ease; }
+#capabilities .service[data-lit] { box-shadow: 0 -22px 58px rgba(8, 7, 11, 0.58), 0 0 0 1px rgba(255, 90, 80, 0.45), 0 0 68px 2px rgba(214, 24, 20, 0.5); }
+#capabilities .service::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; padding: 3px; background: radial-gradient(46% 70% at var(--light-x, 50%) var(--light-y, 0%), #ff5a4f 0%, rgba(197, 14, 13, 0.7) 45%, transparent 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity 0.7s ease; }
+#capabilities .service[data-lit]::after { opacity: 1; }
 #capabilities .service__shade { position: absolute; inset: 0; background: var(--color-1); opacity: 0; pointer-events: none; }
 @media (min-width: 900px) {
   #capabilities .service { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 3vw, 48px); height: min(62svh, 560px); min-height: 400px; }

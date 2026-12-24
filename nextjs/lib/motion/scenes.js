@@ -6,7 +6,9 @@ export function startScenes() {
   // scene-script:hero
   motionKit.scene('hero', () => {
     const hero = document.getElementById('hero');
+    if (!hero) return;
     const aperture = hero.querySelector('.hero__aperture');
+    const pin = hero.querySelector('.hero__pin');
     const sections = () => [...document.querySelectorAll('[data-8b-section]')].filter(section => section.getAttribute('data-8b-section') !== 'navigation');
     motionKit.measure(() => {
       const order = sections();
@@ -14,6 +16,8 @@ export function startScenes() {
       const target = next && next.id === 'statement' ? next.querySelector('.statement__dot') : null;
       if (!target) { motionKit.set(hero, { '--hero-dx': '0px', '--hero-dy': '0px', '--hero-s': '1' }); return; }
       const from = motionKit.box(aperture), to = motionKit.box(target);
+      // The exit starts where the pinned screen lets go, at the foot of the hero, whatever the scroll position is now.
+      from.y += hero.offsetHeight - pin.offsetHeight - pin.offsetTop;
       motionKit.set(hero, {
         '--hero-dx': `${(to.x + to.w / 2 - from.x - from.w / 2).toFixed(2)}px`,
         '--hero-dy': `${(to.y + to.h / 2 - from.y - from.h / 2).toFixed(2)}px`,
@@ -25,6 +29,7 @@ export function startScenes() {
   // scene-script:work
   motionKit.scene('work', () => {
     const work = document.getElementById('work');
+    if (!work) return;
     const stage = work.querySelector('.work__stage');
     const frame = work.querySelector('.work__window');
     const track = work.querySelector('.work__track');
@@ -76,6 +81,7 @@ export function startScenes() {
   // scene-script:footer
   motionKit.scene('footer', () => {
     const footer = document.getElementById('footer');
+    if (!footer) return;
     const aperture = footer.querySelector('.footer__aperture');
     const period = footer.querySelector('.footer__period');
     motionKit.measure(() => motionKit.set(footer, { '--footer-dot': (period.offsetWidth / aperture.offsetWidth).toFixed(4) }));

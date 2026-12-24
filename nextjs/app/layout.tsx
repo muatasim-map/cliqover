@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Gabarito, Onest, Instrument_Serif } from 'next/font/google';
+import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
 const gabarito = Gabarito({
@@ -26,11 +27,11 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nextjs-flame-theta-78.vercel.app'),
+  metadataBase: new URL(SITE_URL),
   title: 'Cliqover — Independent Digital Agency',
   description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to grow businesses.',
   alternates: {
-    canonical: 'https://nextjs-flame-theta-78.vercel.app/',
+    canonical: '/',
   },
   icons: {
     icon: [
@@ -44,13 +45,13 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    url: 'https://nextjs-flame-theta-78.vercel.app/',
+    url: '/',
     siteName: 'Cliqover Digital',
     title: 'Cliqover — Independent Digital Agency',
     description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to grow businesses.',
     images: [
       {
-        url: 'https://nextjs-flame-theta-78.vercel.app/og-image.png',
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: 'Cliqover Digital',
@@ -61,7 +62,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Cliqover — Independent Digital Agency',
     description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to grow businesses.',
-    images: ['https://nextjs-flame-theta-78.vercel.app/og-image.png'],
+    images: ['/og-image.png'],
   },
 };
 

@@ -80,6 +80,25 @@ export default function WorkTitle() {
         { opacity: 0, ease: 'power1.out', duration: 0.14 },
         0.86
       );
+
+      // The ribbon's heavy drop lands in "WE" just as the fill starts: it gives under the weight, its neighbours hop
+      const landing = gsap
+        .timeline({ paused: true })
+        .fromTo(
+          [weOutline, weFill],
+          { scaleY: 1, scaleX: 1 },
+          { scaleY: 0.72, scaleX: 1.07, transformOrigin: '50% 100%', duration: 0.13, ease: 'power2.out' },
+          0
+        )
+        .to([weOutline, weFill], { scaleY: 1, scaleX: 1, duration: 1.3, ease: 'elastic.out(1.15, 0.36)' }, 0.13)
+        .fromTo([before, after, dot].filter(Boolean), { y: 0 }, { y: '-0.09em', duration: 0.16, ease: 'power2.out' }, 0.06)
+        .to([before, after, dot].filter(Boolean), { y: 0, duration: 0.9, ease: 'bounce.out' }, 0.22);
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 73%',
+        onEnter: () => landing.restart(),
+        onLeaveBack: () => landing.pause(0),
+      });
     },
     { scope: titleRef }
   );

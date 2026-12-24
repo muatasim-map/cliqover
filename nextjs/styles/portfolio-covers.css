@@ -126,6 +126,7 @@
   z-index: 3;
 }
 .pcover--arkan .p2__mobile img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.pcover--arkan .p2__mobile::after { content: ""; position: absolute; inset: 0 0 auto; height: 24%; background: linear-gradient(to bottom, rgba(7, 15, 24, 0.72) 0%, rgba(7, 15, 24, 0.28) 60%, transparent 100%); pointer-events: none; }
 .pcover--arkan:hover .p2__desktop { transform: rotateY(-2deg) rotateX(1deg) scale(1.02); }
 .pcover--arkan:hover .p2__mobile { transform: translate3d(-6px, -8px, 0) scale(1.03); }
 
@@ -301,4 +302,11 @@
 }
 .pcover--sehrifinder:hover .p7__desktop { transform: translate3d(-6px, -4px, 0) scale(1.02); }
 .pcover--sehrifinder:hover .p7__phone { transform: translateY(-14px) rotate(0deg) scale(1.02); }
+/* Any project without a cover of its own: its desktop and phone pictures (lib/portfolio-projects.ts) */
+.pcover--auto { background: var(--color-7); }
+.pcover--auto .pauto__desktop { left: 5%; top: 12%; width: 62%; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+.pcover--auto .pauto__desktop img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pcover--auto .pauto__phone { right: 8%; bottom: -14%; width: 32%; aspect-ratio: 9 / 19; z-index: 3; }
+.pcover--auto:hover .pauto__desktop { transform: translate3d(-6px, -4px, 0) scale(1.02); }
+.pcover--auto:hover .pauto__phone { transform: translateY(-14px) scale(1.02); }
 }

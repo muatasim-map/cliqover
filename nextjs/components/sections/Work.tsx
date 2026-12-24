@@ -16,7 +16,7 @@ export default function Work() {
           </p>
         </div>
         <div className="work__window">
-          <ul className="work__track" data-8b-items=":scope > .case" data-8b-fixed="7">
+          <ul className="work__track" data-8b-items=":scope > .case" data-8b-fixed={PORTFOLIO_PROJECTS.length}>
             {PORTFOLIO_PROJECTS.map((project) => (
               <li key={project.id} className="case">
                 <a
@@ -39,6 +39,9 @@ export default function Work() {
               </li>
             ))}
           </ul>
+        </div>
+        <div className="work__progress" aria-hidden="true">
+          <span className="work__progress-fill" />
         </div>
       </div>
     </section>

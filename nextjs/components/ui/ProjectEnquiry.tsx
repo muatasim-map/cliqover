@@ -26,9 +26,9 @@ const fields = [
   ['email', 'Email address', false, 'email', 'email', 160],
   ['phone', 'Phone / WhatsApp', false, 'tel', 'tel', 48],
 ] as const;
-type ServiceId = EnquiryOption['id'];
+export type ServiceId = EnquiryOption['id'];
 
-export default function ProjectEnquiry() {
+export default function ProjectEnquiry({ services }: { services?: ServiceId[] }) {
   const [selected, setSelected] = useState<ServiceId[]>([]);
   const [hovered, setHovered] = useState<ServiceId>();
   const [focused, setFocused] = useState<ServiceId>();
@@ -164,7 +164,7 @@ export default function ProjectEnquiry() {
         <h3 className="enquiry__title" id="enquiry-title">What would you like to do?</h3>
         <p className="enquiry__lead">Select what you&apos;d like to achieve.</p>
         <div className="enquiry__choices" role="group" aria-labelledby="enquiry-title">
-          {ENQUIRY_SERVICES.map((option) => serviceButton(option))}
+          {ENQUIRY_SERVICES.filter(({ id }) => !services || services.includes(id)).map((option) => serviceButton(option))}
         </div>
         {serviceButton(ENQUIRY_GUIDANCE, true)}
         <div className="enquiry__context" aria-live="polite">

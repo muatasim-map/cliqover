@@ -4,11 +4,14 @@ import { useRef, type CSSProperties, type MouseEvent } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import OffscreenSection from '@/components/ui/OffscreenSection';
+import FooterSculpture from '@/components/ui/FooterSculpture';
+import { SERVICE_PAGE } from '@/lib/site';
 
 gsap.registerPlugin(useGSAP);
 
 const EXPLORE_LINKS = [
   { href: '#capabilities', label: 'Services' },
+  { href: SERVICE_PAGE, label: 'Websites & apps' },
   { href: '#work', label: 'Work' },
   { href: '#method', label: 'Approach' },
   { href: '#contact', label: 'Contact' },
@@ -25,8 +28,8 @@ const CONNECT_SOCIALS = [
   { href: 'https://youtube.com/@cliqover', label: 'YouTube' },
 ];
 
-/** footer (S09): "Over." signature + 4-column editorial utility footer + magnetic Back to Top + 8B license credit */
-export default function Footer() {
+/** footer (S09): "Over." signature + 4-column editorial utility footer + magnetic Back to Top + open-source licences */
+export default function Footer({ base = '' }: { base?: '' | '/' }) {
   const footerRef = useRef<HTMLDivElement>(null);
   const magneticRef = useRef<HTMLAnchorElement>(null);
 
@@ -73,10 +76,11 @@ export default function Footer() {
   return (
     <OffscreenSection as="footer" id="footer" data-8b-section="footer">
       <div ref={footerRef}>
+        <FooterSculpture />
         <p className="m-text-2 footer__bye" style={{ '--len': '4' } as CSSProperties}>
           <span className="footer__word">Over</span>
           <a
-            href="#hero"
+            href="#top"
             onClick={handleBackToTop}
             className="footer__period footer__top"
             aria-label="Back to top"
@@ -92,7 +96,7 @@ export default function Footer() {
         <div className="footer__grid">
           {/* Column 01 — Brand */}
           <div className="footer__col footer__col--brand">
-            <a href="#hero" onClick={handleBackToTop} className="footer__brand-link" aria-label="Cliqover, back to top">
+            <a href="#top" onClick={handleBackToTop} className="footer__brand-link" aria-label="Cliqover, back to top">
               <span className="footer__logo-wrap">
                 <img
                   className="footer__logo-svg"
@@ -113,7 +117,7 @@ export default function Footer() {
             <ul className="footer__list">
               {EXPLORE_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a className="m-link-2 footer__link" href={link.href}>
+                  <a className="m-link-2 footer__link" href={link.href.startsWith('#') && link.href !== '#contact' ? base + link.href : link.href}>
                     <span>{link.label}</span>
                     <svg className="footer__arrow" viewBox="0 0 16 16" aria-hidden="true">
                       <path d="M2 8h11M9 3.5 13.5 8 9 12.5" />
@@ -163,7 +167,7 @@ export default function Footer() {
             </p>
             <a
               ref={magneticRef}
-              href="#hero"
+              href="#top"
               onClick={handleBackToTop}
               className="footer__backtop"
               aria-label="Back to top"
@@ -179,9 +183,8 @@ export default function Footer() {
         <div className="footer__legal m-text-6">
           <p>© 2026 Cliqover Digital.</p>
           <p>
-            Design:{' '}
-            <a href="https://8b.com/" className="m-link-2" style={{ color: 'inherit' }} data-8b-credit="">
-              8B
+            <a href="/licences.txt" className="m-link-2" style={{ color: 'inherit' }}>
+              Open-source licences
             </a>
           </p>
         </div>

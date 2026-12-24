@@ -1,6 +1,8 @@
 /* section:footer (S09): monumental "Over." + 4-column editorial utility footer */
 @layer template.sections {
 #footer { --ap: min(34vw, 46svh); position: relative; padding: clamp(104px, 13.5vh, 152px) var(--space-1) 28px; background: var(--color-1); color: var(--color-2); overflow: clip; }
+/* The liquid Over: drawn from the footer's top edge to just below the baseline, behind the links it mirrors */
+#footer .footer__canvas { position: absolute; left: 0; top: 0; width: 100%; height: calc(clamp(104px, 13.5vh, 152px) + var(--ap) + min(36vw, 40svh) * 0.95); visibility: hidden; pointer-events: none; }
 #footer .footer__bye { position: relative; padding-top: var(--ap); white-space: nowrap; font-size: min(36vw, 40svh); letter-spacing: -0.055em; }
 #footer .footer__word { display: inline-block; }
 #footer .footer__period { position: relative; display: inline-block; width: 0.19em; height: 0.19em; margin-left: 0.035em; vertical-align: baseline; }
@@ -48,12 +50,16 @@
 #footer .footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-top: clamp(48px, 8vh, 76px); padding-top: 24px; border-top: 1px solid color-mix(in srgb, var(--color-2) 10%, transparent); color: var(--color-5); }
 #footer .footer__legal p { margin: 0; }
 
+/* On phones the grown sphere stays inside the screen, so the liquid is not cut off at the edge */
+@media (max-width: 639px) { #footer { --ap: 25vw; } }
+
 @media (min-width: 640px) {
   #footer .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; }
 }
 
 @media (min-width: 1000px) {
   #footer .footer__bye { font-size: min(28vw, 43svh); }
+  #footer .footer__canvas { height: calc(clamp(104px, 13.5vh, 152px) + var(--ap) + min(28vw, 43svh) * 0.95); }
   #footer .footer__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 1.1fr) minmax(0, 1.3fr); gap: 0; }
   #footer .footer__col { padding-inline: clamp(20px, 2.4vw, 38px); }
   #footer .footer__col:first-child { padding-left: 0; }

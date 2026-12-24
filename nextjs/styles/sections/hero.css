@@ -1,12 +1,31 @@
 /* section:hero: from the HTML version's <style data-8b-part="section:hero"> block */
 @layer template.sections {
-#hero { --ap: min(74vw, 44svh); position: relative; z-index: 3; display: grid; grid-template-rows: 1fr auto; min-height: max(100svh, 560px); padding: 0 var(--space-1); background: var(--color-1); color: var(--color-2); overflow: clip visible; }
+#hero { --ap: min(74vw, 44svh); position: relative; z-index: 3; background: var(--color-1); color: var(--color-2); overflow: clip visible; }
+/* The hero holds still for --hero-run of scroll while the sequence plays (components/ui/HeroSculpture.tsx); without scroll motion it is one plain screen. */
+#hero .hero__pin { position: sticky; top: 0; display: grid; grid-template-rows: 1fr auto; min-height: max(100svh, 560px); padding: 0 var(--space-1); }
+[data-8b-live] #hero { --hero-run: 100svh; }
+[data-8b-live] #hero::after { content: ""; display: block; height: var(--hero-run); }
+#hero .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+#hero .hero__slats { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+#hero .hero__slats span { position: absolute; font-family: var(--font-1); font-weight: 800; line-height: 1; backface-visibility: hidden; }
+#hero .hero__word { position: relative; }
+#hero .hero__over { position: absolute; left: var(--over-x, 0px); top: var(--over-y, 0px); font-size: calc(1em * var(--over-f, 1)); opacity: 0; pointer-events: none; }
+#hero .hero__travel { position: absolute; inset: 0; display: block; }
+#hero[data-hero-seq="play"] .hero__travel { will-change: translate, scale; }
 #hero .hero__intro { display: grid; justify-items: start; align-content: start; gap: 14px; max-width: 33rem; padding-top: clamp(92px, 14svh, 150px); }
-#hero .hero__eyebrow { color: var(--color-3); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.92; }
+#hero .hero__intro, #hero .hero__after { grid-area: 1 / 1; }
+/* Second beat of the pinned hero. Without scroll motion the sequence never runs, so the line stays out of the page. */
+#hero .hero__after { display: none; }
+[data-8b-live] #hero .hero__after { display: grid; justify-items: start; align-content: start; gap: clamp(18px, 2.6svh, 28px); padding-top: clamp(92px, 14svh, 150px); visibility: hidden; }
+#hero .hero__after-line { max-width: 9.5em; font-family: var(--font-1); font-size: clamp(46px, min(6.6vw, 11.5svh), 112px); font-weight: 800; line-height: 0.94; letter-spacing: -0.05em; }
+@media (orientation: portrait) { #hero .hero__after-line { font-size: min(17vw, 9svh); } }
+#hero .hero__after-mask { display: inline-block; overflow: clip; overflow-clip-margin: 0.02em; padding: 0.06em 0.06em 0.2em 0; margin: -0.06em -0.06em -0.2em 0; vertical-align: top; }
+#hero .hero__after-word { display: inline-block; transform-origin: 0 100%; }
+#hero .hero__eyebrow { color: var(--color-3-text); letter-spacing: 0.14em; text-transform: uppercase; }
 #hero .hero__lead { color: color-mix(in srgb, var(--color-2) 92%, transparent); line-height: 1.32; }
-#hero .hero__title { position: static; align-self: end; padding-bottom: clamp(26px, 5.5svh, 58px); letter-spacing: -0.055em; white-space: nowrap; }
+#hero .hero__title { position: static; align-self: end; padding-bottom: max(clamp(26px, 5.5svh, 58px), calc(0.2em + 14px)); letter-spacing: -0.055em; white-space: nowrap; }
 #hero .hero__word, #hero .hero__mask, #hero .hero__glyphs { display: inline-block; }
-#hero .hero__period { position: static; display: inline-block; width: 0.19em; height: 0.19em; margin-left: 0.035em; border-radius: var(--radius-2); background: var(--color-3); vertical-align: baseline; }
+#hero .hero__period { position: static; display: inline-block; width: 0.19em; height: 0.19em; margin-left: 0.035em; border-radius: var(--radius-2); background: color-mix(in srgb, var(--color-3) var(--dot-a, 100%), transparent); vertical-align: baseline; }
 #hero .hero__stage { position: absolute; left: calc(50% - var(--ap) / 2); top: calc(57% - var(--ap) / 2); width: var(--ap); height: var(--ap); font-size: 16px; line-height: 0; }
 #hero .hero__parallax-sphere,
 #hero .hero__parallax-orbit { position: absolute; inset: 0; display: block; pointer-events: none; will-change: transform; }
@@ -25,7 +44,8 @@
 }
 @media (min-width: 900px) and (orientation: landscape) {
   #hero { --ap: min(34vw, 55svh); }
-  #hero .hero__title { font-size: min(29vw, 45svh); }
+  [data-8b-live] #hero { --hero-run: 150svh; }
+  #hero .hero__title { font-size: min(28vw, 43svh); }
   #hero .hero__period { position: relative; background: transparent; }
   #hero .hero__stage { left: 0; top: auto; bottom: clamp(24px, 4svh, 40px); }
 }

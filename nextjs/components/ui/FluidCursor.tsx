@@ -222,7 +222,7 @@ export default function FluidCursor() {
         return;
       }
 
-      if (target.closest('#work .case__link, [data-cursor="view-project"]')) {
+      if (target.closest('[data-cursor="view-project"]')) {
         magneticTarget = null;
         setMode('context', 'View Project');
         return;

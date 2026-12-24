@@ -1,0 +1,34 @@
+.specimen { display: grid; gap: clamp(18px, 2.4vw, 30px); min-width: 0; color: #fff; font-family: var(--font-2); text-align: left; }
+.specimen p, .specimen h3, .specimen ul { margin: 0; padding: 0; list-style: none; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 28px; }
+.head .total { display: flex; align-items: baseline; gap: 6px; font-family: var(--font-1); line-height: .8; }
+.total b { min-width: 2ch; color: #fff; font-size: clamp(5.5rem, 10vw, 8.5rem); font-weight: 800; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+.total span { color: #b7b1be; font-size: 1.1rem; }
+.total .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.whose { min-width: 0; }
+.specimen .tag { color: #ff8e88; font: 650 .74rem/1.4 ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.specimen .site { margin-top: 4px; color: #d6cfd8; overflow-wrap: anywhere; }
+.specimen .vessels { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(8px, 1.3vw, 18px); }
+.vessels button { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: #b7b1be; font: inherit; font-size: .78rem; line-height: 1.3; text-align: center; cursor: pointer; }
+.glass { position: relative; display: block; width: 100%; height: clamp(150px, 26vh, 250px); overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: #17141b; transition: border-color .25s; }
+.glass[data-empty="true"] { border-style: dashed; }
+.glass canvas { display: block; width: 100%; height: 100%; }
+.vessels strong { color: #fff; font: 800 clamp(1.15rem, 2vw, 1.7rem)/1 var(--font-1); font-variant-numeric: tabular-nums; }
+.vessels button:hover .glass { border-color: rgba(255,142,136,.6); }
+.vessels button[aria-pressed="true"] { color: #fff; }
+.vessels button[aria-pressed="true"] .glass { border-color: #ff8e88; box-shadow: 0 0 34px rgba(197,14,13,.38); }
+.specimen :focus-visible { outline: 2px solid #ff8a85; outline-offset: 3px; }
+.detail { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 14px 32px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); }
+.detail h3 { font: 750 1.35rem/1.15 var(--font-1); }
+.specimen .detail p { margin-top: 6px; color: #b7b1be; font-size: .86rem; }
+.detail a { display: inline-block; margin-top: 10px; color: #ff9c97; font-size: .86rem; font-weight: 650; text-underline-offset: 3px; }
+.specimen .detail ul { display: grid; gap: 10px; }
+.detail li { display: grid; gap: 2px; font-size: .9rem; overflow-wrap: anywhere; }
+.detail li span { color: #b7b1be; font-size: .83rem; }
+.specimen .detail .clear { margin: 0; align-self: center; }
+@media (max-width: 720px) {
+  .specimen .vessels { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 20px; }
+  .glass { width: min(100%, 60px); height: 140px; }
+  .vessels button { font-size: .72rem; }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+}
