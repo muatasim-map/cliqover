@@ -5,13 +5,14 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import OffscreenSection from '@/components/ui/OffscreenSection';
 import FooterSculpture from '@/components/ui/FooterSculpture';
-import { SERVICE_PAGE } from '@/lib/site';
+import { ABOUT_PAGE, SERVICE_PAGE } from '@/lib/site';
 
 gsap.registerPlugin(useGSAP);
 
 const EXPLORE_LINKS = [
   { href: '#capabilities', label: 'Services' },
   { href: SERVICE_PAGE, label: 'Websites & apps' },
+  { href: ABOUT_PAGE, label: 'About us' },
   { href: '#work', label: 'Work' },
   { href: '#method', label: 'Approach' },
   { href: '#contact', label: 'Contact' },

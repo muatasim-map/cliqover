@@ -64,7 +64,7 @@ export default function Statement() {
       </h2>
       <div className="statement__body">
         <p className="m-text-5 statement__lead" data-8b-motion="ink" data-8b-split="words">
-          We bring marketing, design and technology together. From building brands and digital products to automating businesses and reaching the right audiences, we make the things people come back&nbsp;to.
+          We bring marketing, design and technology together for one reason: growth. From reaching the right audiences to building brands, websites and automation, we make the things people come back&nbsp;to.
         </p>
         <nav className="statement__index" aria-label="On this page" data-8b-motion="arrive" data-8b-enter="85%">
           <ul data-8b-items=":scope > li">

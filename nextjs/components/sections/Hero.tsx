@@ -111,9 +111,9 @@ export default function Hero() {
       <div className="hero__pin">
       <HeroSculpture />
       <div className="hero__intro">
-        <p className="m-text-6 hero__eyebrow">Independent Digital Agency · Dubai</p>
+        <p className="m-text-6 hero__eyebrow">Growth Agency · Dubai</p>
         <p className="m-text-5 hero__lead">
-          We&apos;re Cliqover, an independent digital agency. We design, build and grow brands, websites and digital products that people love. We&apos;d love to hear what you&apos;re working on.
+          We&apos;re Cliqover, a growth agency. We bring marketing, websites, apps and AI together to help your business win more customers. We&apos;d love to hear what you&apos;re working on.
         </p>{" "}
         <a className="m-link hero__link" href="#capabilities">
           <span className="m-link__label">Explore our services</span>

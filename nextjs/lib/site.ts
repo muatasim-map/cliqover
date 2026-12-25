@@ -2,6 +2,7 @@
 export const SITE_URL = 'https://cliqover.vercel.app';
 
 export const SERVICE_PAGE = '/website-app-development';
+export const ABOUT_PAGE = '/about';
 
 /** Where Cliqover is based, and the countries it works in. */
 export const BASE = { city: 'Dubai', country: 'AE' };

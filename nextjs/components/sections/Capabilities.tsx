@@ -21,7 +21,7 @@ interface ServiceItem {
 const SERVICES: ServiceItem[] = [
   {
     num: '01',
-    title: 'Digital Marketing',
+    title: 'Growth Marketing',
     description:
       'Find the right audience, capture their attention and turn it into meaningful business growth.',
     tags: [
@@ -37,12 +37,12 @@ const SERVICES: ServiceItem[] = [
       kind: 'image',
       src: '/images/services/digital-marketing.jpg',
       compactSrc: '/images/services/digital-marketing-640.webp',
-      alt: 'Illustrative digital marketing growth curve and audience signal graphic',
+      alt: 'Illustrative marketing growth curve and audience signal graphic',
     },
   },
   {
     num: '02',
-    title: 'Digital Development',
+    title: 'Websites & Apps',
     description:
       'Websites, applications and custom software. Designed around your business and built from scratch.',
     tags: [

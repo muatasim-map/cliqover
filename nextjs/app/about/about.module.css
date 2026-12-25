@@ -1,0 +1,75 @@
+.heading { margin: 0; font-family: var(--font-1); font-size: clamp(44px, 7vw, 116px); font-weight: 800; line-height: .92; letter-spacing: -.055em; text-wrap: balance; }
+
+/* Hero: the liquid sphere hangs behind the promise */
+.hero { position: relative; isolation: isolate; overflow: clip; display: grid; align-content: end; gap: clamp(28px, 5vh, 56px); min-height: 100svh; padding: 132px var(--space-1) clamp(36px, 6vh, 64px); background: radial-gradient(ellipse 60% 70% at 82% 30%, rgb(120 8 14 / .55), transparent 75%), var(--color-1); color: var(--color-2); }
+.sphere { position: absolute; z-index: -1; right: -9vw; top: -7vw; width: min(56vw, 105svh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 180px rgb(197 14 13 / .5); }
+.sphere i { position: absolute; inset: -12%; background: url('/images/hero-sphere.jpg') center / cover; }
+.sphere::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 34% 26%, rgb(255 190 180 / .3), transparent 34%), radial-gradient(circle at 42% 38%, transparent 48%, rgb(18 0 4 / .8) 100%); }
+.title { max-width: 9.5ch; margin: 0; font-family: var(--font-1); font-size: clamp(54px, min(11vw, 19svh), 190px); font-weight: 800; line-height: .86; letter-spacing: -.06em; }
+.grow { display: inline-block; padding: 0 .06em .2em 0; margin-bottom: -.2em; background: linear-gradient(100deg, #fff3d9, #ffd98f 45%, #ffb347); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 40px; padding-top: clamp(18px, 3vh, 28px); border-top: 1px solid rgb(255 255 255 / .2); }
+.lead { max-width: 40rem; margin: 0; text-wrap: pretty; }
+
+/* Moving band of what the team does */
+.band { overflow: hidden; padding-block: clamp(16px, 2.6vh, 28px); background: var(--color-3); color: var(--color-2); }
+.belt { display: flex; width: max-content; }
+.belt span { display: flex; flex: none; }
+.belt b { display: flex; align-items: center; font: 800 clamp(30px, 4.4vw, 72px)/1 var(--font-1); letter-spacing: -.045em; }
+.belt b i { width: .28em; height: .28em; margin: .1em .5em 0; border-radius: 50%; background: var(--color-2); }
+
+/* Team: four doors of liquid; the one you point at opens */
+.team { padding: clamp(80px, 13vh, 150px) var(--space-1); background: var(--color-2); color: var(--color-1); }
+.people { display: grid; gap: 14px; margin: clamp(32px, 6vh, 64px) 0 0; padding: 0; list-style: none; }
+.person { position: relative; isolation: isolate; display: grid; align-items: end; min-height: 420px; overflow: hidden; border-radius: clamp(16px, 1.6vw, 26px); color: var(--color-2); }
+.person::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url('/images/hero-sphere.jpg') var(--fold) / cover; }
+.person::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(13 6 9 / .94) 4%, rgb(24 2 6 / .74) 38%, rgb(40 0 4 / .1) 74%); }
+.initials { position: absolute; left: clamp(18px, 1.8vw, 28px); top: clamp(16px, 1.8vw, 26px); font: 800 clamp(84px, 8.4vw, 140px)/.8 var(--font-1); letter-spacing: -.07em; transform-origin: 0 0; }
+.card { display: grid; gap: 8px; padding: clamp(18px, 1.8vw, 28px); }
+.card > * { margin: 0; }
+.name { font: 800 clamp(26px, 2.3vw, 38px)/1 var(--font-1); letter-spacing: -.04em; }
+.role { color: #ffd98f; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.line { max-width: 28ch; line-height: 1.4; text-wrap: pretty; }
+@media (min-width: 700px) and (max-width: 1099px) { .people { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) {
+  .people { display: flex; height: clamp(500px, 68svh, 680px); }
+  .person { flex: 1 1 0; min-width: 0; min-height: 0; }
+}
+
+/* How we grow you */
+.growth { position: relative; isolation: isolate; overflow: clip; padding: clamp(80px, 13vh, 150px) var(--space-1); background: radial-gradient(ellipse 50% 60% at 90% 90%, rgb(150 8 16 / .45), transparent 75%), var(--color-1); color: var(--color-2); }
+.steps { margin: clamp(32px, 6vh, 64px) 0 0; padding: 0; list-style: none; }
+.step { position: relative; isolation: isolate; display: grid; gap: 10px 40px; align-items: center; padding: clamp(24px, 4.4vh, 46px) 0; border-top: 1px solid rgb(255 255 255 / .2); }
+.step:last-child { border-bottom: 1px solid rgb(255 255 255 / .2); }
+.step::before { content: ""; position: absolute; inset: 0 calc(var(--space-1) * -1); z-index: -1; background: linear-gradient(rgb(40 0 4 / .5), rgb(40 0 4 / .5)), url('/images/hero-sphere.jpg') 40% 45% / cover; clip-path: inset(100% 0 0); }
+.step h3 { margin: 0; font: 800 clamp(40px, 6.4vw, 104px)/.95 var(--font-1); letter-spacing: -.055em; }
+.step p { max-width: 34ch; margin: 0; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; text-wrap: pretty; }
+@media (min-width: 900px) { .step { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sphere i { animation: turn 34s ease-in-out infinite alternate; }
+  .belt { animation: slide 28s linear infinite; }
+  .title { animation: arrive 1s cubic-bezier(.2, .9, .25, 1) backwards; }
+  .intro { animation: arrive 1s .15s cubic-bezier(.2, .9, .25, 1) backwards; }
+  @media (hover: hover) {
+    .person { transition: flex-grow .8s cubic-bezier(.2, .9, .2, 1); }
+    .person::before { transition: scale 1.4s cubic-bezier(.2, .8, .2, 1), rotate 1.4s cubic-bezier(.2, .8, .2, 1); }
+    .initials { transition: scale .7s cubic-bezier(.3, 1.5, .5, 1); }
+    .person:hover { flex-grow: 1.7; }
+    .person:hover::before { scale: 1.16; rotate: 3deg; }
+    .person:hover .initials { scale: 1.18; }
+    .step::before { transition: clip-path .6s cubic-bezier(.2, .9, .2, 1); }
+    .step:hover::before { clip-path: inset(0); }
+    .step h3 { transition: translate .6s cubic-bezier(.2, .9, .2, 1); }
+    .step:hover h3 { translate: 18px 0; }
+  }
+  @supports (animation-timeline: view()) {
+    .sphere { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    .heading, .step { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    .person { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}
+@keyframes turn { from { transform: rotate(-8deg) scale(1.02); } to { transform: rotate(16deg) scale(1.16); } }
+@keyframes slide { to { transform: translateX(-25%); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(50px); } }
+@keyframes sink { to { transform: translateY(18vh) scale(1.18); } }
+@keyframes rise { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }

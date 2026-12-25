@@ -28,8 +28,8 @@ const instrumentSerif = Instrument_Serif({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Cliqover — Independent Digital Agency',
-  description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to grow businesses.',
+  title: 'Cliqover — Growth Agency in Dubai',
+  description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to help businesses grow.',
   alternates: {
     canonical: '/',
   },
@@ -47,8 +47,8 @@ export const metadata: Metadata = {
     type: 'website',
     url: '/',
     siteName: 'Cliqover Digital',
-    title: 'Cliqover — Independent Digital Agency',
-    description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to grow businesses.',
+    title: 'Cliqover — Growth Agency in Dubai',
+    description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to help businesses grow.',
     images: [
       {
         url: '/og-image.png',
@@ -60,8 +60,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Cliqover — Independent Digital Agency',
-    description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to grow businesses.',
+    title: 'Cliqover — Growth Agency in Dubai',
+    description: 'Built to be seen. Made to matter. We bring marketing, design, technology and AI together to help businesses grow.',
     images: ['/og-image.png'],
   },
 };

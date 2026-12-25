@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { SERVICE_PAGE } from '@/lib/site';
+import { ABOUT_PAGE, SERVICE_PAGE } from '@/lib/site';
 
 const LINKS = [
   { href: '#capabilities', label: 'Services' },
@@ -9,6 +9,7 @@ const LINKS = [
   { href: '#work', label: 'Work' },
   { href: '#labs', label: 'Labs' },
   { href: '#method', label: 'Approach' },
+  { href: ABOUT_PAGE, label: 'About us' },
   { href: '#contact', label: 'Let’s talk' }
 ];
 
