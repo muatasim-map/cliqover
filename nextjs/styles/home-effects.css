@@ -68,3 +68,12 @@
 @keyframes home-pour { from { transform: translate3d(-3%, -3%, 0) scale(1.05) rotate(-1deg); } to { transform: translate3d(3%, 4%, 0) scale(1.22) rotate(4deg); } }
 @keyframes home-rise { from { clip-path: inset(0 7% 0 7% round 72px 72px 0 0); } to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
 }
+
+/* Enquiry heading and intro line only: the cards below keep their own styles */
+@layer template.sections {
+#contact .contact__lead { max-width: 22ch; font-size: clamp(1.25rem, 1.75vw, 1.7rem); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+/* Light behind the heading, shade towards the cards, so the red has depth */
+#contact::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(ellipse 60% 420px at 16% 150px, rgb(255 70 56 / .34), transparent 75%),
+  linear-gradient(180deg, transparent 260px, rgb(60 0 6 / .38)); }
+}
