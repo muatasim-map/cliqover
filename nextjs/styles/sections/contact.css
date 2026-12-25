@@ -37,7 +37,8 @@
 }
 #contact .contact__line + .contact__line { margin-top: -.15em; }
 #contact .contact__voice { display: inline-block; }
-#contact .contact__line--dark { color: #ffc9bd; }
+#contact .contact__line--dark { color: #ffd07a; }
+#contact .contact__line--dark .contact__voice { padding: .1em .06em .22em 0; margin: -.1em 0 -.22em; background: linear-gradient(100deg, #fff3d9 0%, #ffd98f 45%, #ffb347 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 #contact .contact__title .m-dot {
   display: inline;
   margin: 0;
