@@ -1,0 +1,70 @@
+/* Homepage richness: light, depth and liquid around the sections. Loaded after home-polish.css. */
+@layer template.sections {
+
+/* ---- Ideas WE made real ---- */
+#work .work__stage { isolation: isolate; }
+#work .work__glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+#work .work__glow span { position: absolute; inset: 0; will-change: opacity; opacity: 0; visibility: hidden; background:
+  radial-gradient(ellipse 62% 58% at 50% 62%, rgba(var(--glow), .52), rgba(var(--glow), .14) 52%, transparent 78%),
+  radial-gradient(ellipse 40% 30% at 82% 8%, rgba(var(--glow), .2), transparent 75%); }
+#work .case__sheen { will-change: transform; position: absolute; inset: -10% 0; z-index: 3; pointer-events: none; transform: translateX(-130%); background: linear-gradient(90deg, transparent 22%, rgb(255 255 255 / .05) 38%, rgb(255 255 255 / .3) 50%, rgb(255 255 255 / .05) 62%, transparent 78%); }
+#work .work__bead { display: none; }
+
+@media (min-width: 900px) {
+  /* The card itself turns, so its frame is on the link and not on the list item. */
+  [data-8b-live] #work .case { overflow: visible; background: none; }
+  [data-8b-live] #work .case__link { border-radius: clamp(10px, 1.15vw, 20px); overflow: hidden; background: var(--color-7); will-change: transform; box-shadow: 0 34px 70px -18px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(255 255 255 / .1); }
+  [data-8b-live] #work .work__progress { overflow: visible; height: 3px; }
+  [data-8b-live] #work .work__progress-fill { border-radius: 9px; }
+  [data-8b-live] #work .case__tag { backdrop-filter: none; background: rgb(13 12 17 / .86); }
+  [data-8b-live] #work .work__bead { position: absolute; inset: 0; display: block; }
+  #work .work__bead::after { content: ""; position: absolute; left: -11px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: url('/images/hero-sphere.jpg') 40% 40% / 180%; box-shadow: 0 0 26px 4px rgb(214 24 20 / .6), inset -3px -4px 7px rgb(40 0 4 / .55); }
+}
+
+/* The arrow sits in a drop that fills with liquid */
+#work .case__text::after { display: grid; place-items: center; width: 1.9em; height: 1.9em; bottom: -.1em; border-radius: 50%; font-size: clamp(18px, 1.7vw, 26px); background: url('/images/hero-sphere.jpg') 40% 40% / 0% no-repeat, rgb(255 255 255 / .14); }
+#work .case__text { padding-right: 64px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #work .case__text::after { transition: transform .5s cubic-bezier(.3, 1.7, .5, 1), background-size .5s ease-out; }
+  #work .case__link:is(:hover, :focus-visible) .case__text::after { transform: scale(1.16) rotate(12deg); background-size: 260%, auto; }
+  #work .case__name { transition: translate .5s cubic-bezier(.2, .8, .2, 1); }
+  #work .case__link:hover .case__name { translate: 8px 0; }
+}
+
+/* ---- Beyond the click ---- */
+#again .gw__ambient { background:
+  radial-gradient(ellipse 52% 56% at 50% 60%, rgba(var(--gw-amb-rgb, 197, 14, 13), .34) 0%, rgba(var(--gw-amb-rgb, 197, 14, 13), .1) 50%, transparent 78%),
+  radial-gradient(ellipse 90% 26% at 50% 104%, rgba(var(--gw-amb-rgb, 197, 14, 13), .3), transparent 80%); }
+#again .gw__names { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+#again .gw__name { position: absolute; left: 50%; top: 79%; visibility: hidden; white-space: nowrap; font-family: var(--font-1); font-weight: 800; line-height: 1; letter-spacing: -.055em; padding: .1em; color: transparent; background: linear-gradient(180deg, rgba(var(--glow), .3), rgba(var(--glow), .72) 80%); -webkit-background-clip: text; background-clip: text; will-change: transform, opacity; }
+#again .gw__poster { box-shadow: 0 28px 70px rgb(0 0 0 / .72), inset 0 0 0 1px rgb(255 255 255 / .1); transition: box-shadow .6s ease; }
+#again .gw__poster[data-hero="true"] { box-shadow: 0 40px 90px rgb(0 0 0 / .8), 0 0 0 1px rgba(var(--glow), .55), 0 0 90px 4px rgba(var(--glow), .38); }
+#again .gw__sheen { position: absolute; inset: -5% 0; pointer-events: none; background: linear-gradient(90deg, transparent 25%, rgb(255 255 255 / .34) 50%, transparent 75%); transform: translateX(130%); }
+#again .gw__index { font-size: 15px; }
+#again .gw__index strong { display: inline-block; font: 800 34px/1 var(--font-1); letter-spacing: -.03em; }
+#again .gw__track { height: 3px; border-radius: 9px; }
+@media (prefers-reduced-motion: reduce) { #again .gw__names, #again .gw__sheen, #work .case__sheen { display: none; } }
+
+/* ---- Labs: slow light behind the vessels ---- */
+#labs { position: relative; isolation: isolate; overflow: clip; }
+#labs::before { content: ""; position: absolute; inset: -20% -10%; z-index: -1; pointer-events: none; background:
+  radial-gradient(ellipse 34% 40% at 24% 66%, rgb(197 14 13 / .34), transparent 72%),
+  radial-gradient(ellipse 30% 44% at 80% 40%, rgb(150 8 20 / .36), transparent 72%); }
+
+/* ---- Enquiry: the hero's liquid runs under the red ---- */
+#contact { isolation: isolate; overflow: clip; }
+#contact::before { content: ""; position: absolute; inset: -12%; z-index: -1; pointer-events: none; background: url('/images/hero-sphere.jpg') 50% 50% / cover; mix-blend-mode: multiply; opacity: .4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #labs::before { animation: home-drift 16s ease-in-out infinite alternate; }
+  #contact::before { animation: home-pour 26s ease-in-out infinite alternate; }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 900px) {
+      [data-8b-live] #contact { animation: home-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    }
+  }
+}
+@keyframes home-drift { from { transform: translate3d(-5%, 3%, 0) scale(1); } to { transform: translate3d(6%, -4%, 0) scale(1.16); } }
+@keyframes home-pour { from { transform: translate3d(-3%, -3%, 0) scale(1.05) rotate(-1deg); } to { transform: translate3d(3%, 4%, 0) scale(1.22) rotate(4deg); } }
+@keyframes home-rise { from { clip-path: inset(0 7% 0 7% round 72px 72px 0 0); } to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
+}

@@ -1,4 +1,5 @@
 import PortfolioCover from '@/components/ui/PortfolioCover';
+import WorkAtmosphere from '@/components/ui/WorkAtmosphere';
 import WorkTitle from '@/components/ui/WorkTitle';
 import { PORTFOLIO_PROJECTS } from '@/lib/portfolio-projects';
 
@@ -8,6 +9,7 @@ export default function Work() {
     <section id="work" data-8b-section="work" aria-labelledby="work-title">
       <div className="work__plate" aria-hidden="true" />
       <div className="work__stage">
+        <WorkAtmosphere />
         <div className="work__head">
           <WorkTitle />
           <p className="m-text-5 work__lead">
@@ -30,6 +32,7 @@ export default function Work() {
                     <div className="case__img">
                       <PortfolioCover slug={project.slug} />
                     </div>
+                    <span className="case__sheen" aria-hidden="true" />
                   </div>{" "}
                   <span className="m-badge case__tag">{project.category}</span>{" "}
                   <div className="case__text">
@@ -42,6 +45,7 @@ export default function Work() {
         </div>
         <div className="work__progress" aria-hidden="true">
           <span className="work__progress-fill" />
+          <span className="work__bead" />
         </div>
       </div>
     </section>

@@ -582,7 +582,6 @@ export default function Terminal({ landing }: { landing?: (scan: (url: string) =
     </header>
     {experience ?? <div className={s.workspace}>
       <section className={s.intro}>
-        <p className={s.eyebrow}>Website diagnostics</p>
         <h1>What’s holding your website back<span className={s.question}>?</span></h1>
         <form className={s.form} onSubmit={event => { event.preventDefault(); void scan(url); }} aria-busy={busy}>
           <Globe2 className={s.formIcon} size={18} aria-hidden="true" />

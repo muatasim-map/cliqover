@@ -15,6 +15,12 @@ export interface ShowreelMediaConfig {
   title: string;
 }
 
+/** Beats of the scroll film: the screen lights, the camera dives into it, it pulls back, the whole phone is in view. */
+const SCREEN_ON = 0.36;
+const DIVE = 0.42;
+const PULL = 0.57;
+const WHOLE = 0.68;
+
 /** Easily replaceable showreel source (currently a featured project film; ready for full agency showreel). */
 const SHOWREEL_MEDIA: ShowreelMediaConfig = {
   src: '/videos/showreel.mp4',
@@ -44,6 +50,9 @@ export default function Showreel() {
   const phoneScreenRef = useRef<import('three').MeshBasicMaterial | null>(null);
   const phoneRotationRef = useRef({ x: 8, y: -137, z: -88 });
   const revealProgressRef = useRef(0);
+  const filmRef = useRef<HTMLCanvasElement>(null);
+  /** Where the light is: `room` lifts the dark, `sweep` runs a white light across the metal, `bloom` is the crimson behind. */
+  const lightRef = useRef({ room: 0.42, sweep: 0, bloom: 0 });
   const controlsRef = useRef<HTMLDivElement>(null);
   const dropRef = useRef<HTMLSpanElement>(null);
 
@@ -98,15 +107,24 @@ export default function Showreel() {
       scene.add(phone.group);
       phoneGroupRef.current = phone.group;
       phoneScreenRef.current = phone.screenMaterial;
-      phone.screenMaterial.color.setScalar(Math.max(0, Math.min(1, (revealProgressRef.current - 0.535) / 0.075)));
+      phone.screenMaterial.color.setScalar(Math.max(0, Math.min(1, (revealProgressRef.current - SCREEN_ON) / 0.05)));
       syncPhoneRotation();
-      scene.add(new THREE.HemisphereLight(0xe6e9f4, 0x222229, 2.1));
+      const sky = new THREE.HemisphereLight(0xe6e9f4, 0x222229, 2.1);
+      scene.add(sky);
       const key = new THREE.DirectionalLight(0xf7f7ff, 3.3);
       key.position.set(-5, 9, 12);
       scene.add(key);
       const rim = new THREE.DirectionalLight(0xffffff, 2.8);
       rim.position.set(6, 2, -9);
       scene.add(rim);
+      const sweep = new THREE.DirectionalLight(0xffffff, 0);
+      scene.add(sweep);
+      const glows = [-9, 9].map((x) => {
+        const glow = new THREE.DirectionalLight(0xff1d16, 0);
+        glow.position.set(x, -x / 3, -5);
+        scene.add(glow);
+        return glow;
+      });
       const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
       camera.position.z = 25.5;
       const resize = () => {
@@ -119,11 +137,33 @@ export default function Showreel() {
       const sizeObserver = new ResizeObserver(resize);
       sizeObserver.observe(canvas);
       resize();
+      // Shaders and textures go to the graphics card now, so the first frame on screen costs nothing extra.
+      await renderer.compileAsync(scene, camera).catch(() => {});
+      if (disposed) {
+        sizeObserver.disconnect();
+        phone.dispose();
+        environment.dispose();
+        renderer.dispose();
+        return;
+      }
+      renderer.render(scene, camera);
       let visible = false;
       const draw = () => {
         frame = 0;
         if (!visible || disposed) return;
+        const light = lightRef.current;
+        sky.intensity = 2.1 * light.room;
+        key.intensity = 3.3 * light.room;
+        rim.intensity = 2.8 * light.room;
+        scene.environmentIntensity = light.room;
+        sweep.position.set(-16 + 32 * light.sweep, 9, 9);
+        sweep.intensity = 34 * Math.sin(Math.PI * light.sweep);
+        for (const glow of glows) glow.intensity = 11 * light.bloom;
         renderer.render(scene, camera);
+        // The film at its own size, for the moment it fills the window.
+        const film = filmRef.current;
+        const at = revealProgressRef.current;
+        if (film && at > DIVE - 0.03 && at < WHOLE + 0.02 && video.readyState > 1) film.getContext('2d')?.drawImage(video, 0, 0, film.width, film.height);
         frame = requestAnimationFrame(draw);
       };
       observer = new IntersectionObserver(([entry]) => {
@@ -148,6 +188,30 @@ export default function Showreel() {
     mount().catch(() => {});
     return () => { disposed = true; cleanup(); };
   }, [shouldLoadVideo]);
+
+  // Building the phone holds the page for a moment, so it is done a few screens early, once the scrolling pauses.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !('IntersectionObserver' in window)) return;
+    let timer = 0;
+    const rest = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { stop(); setShouldLoadVideo(true); }, 220);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      window.addEventListener('scroll', rest, { passive: true });
+      rest();
+    }, { rootMargin: '600% 0px' });
+    const stop = () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', rest);
+    };
+    observer.observe(section);
+    return stop;
+  }, []);
 
   useEffect(() => {
     const onFullscreenChange = () => setIsFullscreen(document.fullscreenElement === videoRef.current && Boolean(videoRef.current));
@@ -266,16 +330,15 @@ export default function Showreel() {
         return;
       }
 
-      const topSolid = topLine.querySelector('.showreel__solid');
-      const topStroke = topLine.querySelector('.showreel__stroke');
-      const botSolid = botLine.querySelector('.showreel__solid');
-      const botStroke = botLine.querySelector('.showreel__stroke');
-
       const screenShade = section.querySelector('.showreel__screen-shade');
       const floor = section.querySelector('.showreel__shadow');
-      gsap.set([topLine, botLine], { xPercent: -50, yPercent: -50 });
-      gsap.set(topLine, { y: '-17vh' });
-      gsap.set(botLine, { y: '17vh' });
+      gsap.set([topLine, botLine], { x: 0, y: 0, xPercent: -50, yPercent: -50 });
+      const bloom = section.querySelector('.showreel__bloom');
+      const film = filmRef.current;
+      gsap.set(botLine, { autoAlpha: 0, scale: 0.3 });
+      gsap.set([traj, floor, film], { autoAlpha: 0 });
+      // How much larger the phone's screen has to be to cover the window.
+      const cover = () => film ? 1.04 * Math.max(stage.clientWidth / film.offsetWidth, stage.clientHeight / film.offsetHeight) : 1;
       const camera = section.querySelector('.showreel__scene');
       const rails = section.querySelectorAll('.showreel__rail');
       gsap.set(traj, { xPercent: 0, yPercent: 0, z: -120 });
@@ -315,17 +378,27 @@ export default function Showreel() {
         stage.style.clipPath = close > 0 ? `circle(${mix(Math.hypot(w, h) / 2, Math.max(r - 0.5, 0), close).toFixed(2)}px at ${x.toFixed(2)}px ${y.toFixed(2)}px)` : '';
       };
 
+      // On wide windows "More" and "showing" end up on either side of the phone, as large as fits.
+      const words = [...botLine.querySelectorAll<HTMLElement>('.showreel__word')];
+      const split = () => {
+        const [more, showing] = words;
+        const device = section.querySelector<HTMLElement>('.showreel__device');
+        if (!more || !showing || !device || window.innerWidth < 900) return { scale: 1, more: 0, showing: 0 };
+        const clear = device.offsetHeight * 0.24 + 28; // half the phone, and some air
+        const scale = Math.min(1, (stage.clientWidth / 2 - clear - 24) / showing.offsetWidth);
+        const half = botLine.offsetWidth / 2;
+        return { scale, more: -clear / scale - (more.offsetWidth - half), showing: clear / scale - (half - showing.offsetWidth) };
+      };
+
       const entry = gsap.timeline();
-      entry.from(topLine, { x: '-9vw', autoAlpha: 0, duration: 0.18 }, 0)
-        .from(botLine, { x: '9vw', autoAlpha: 0, duration: 0.18 }, 0)
-        .from([traj, floor], { autoAlpha: 0, duration: 0.12 }, 0.06);
+      entry.from(topLine, { scale: 1.3, autoAlpha: 0, duration: 0.14, ease: 'power2.out' }, 0);
 
       // The rail catches the light before the glass faces the viewer.
       const master = gsap.timeline({ onUpdate() {
         const progress = this.time(); // the film's own beats, whatever the length of the exit after them
         revealProgressRef.current = progress;
-        phoneScreenRef.current?.color.setScalar(Math.max(0, Math.min(1, (progress - 0.535) / 0.075)));
-        const open = progress >= 0.55 && progress < 0.84;
+        phoneScreenRef.current?.color.setScalar(Math.max(0, Math.min(1, (progress - SCREEN_ON) / 0.05)));
+        const open = progress >= SCREEN_ON && progress < 0.84;
         if (playbackWindow.current === open) return;
         playbackWindow.current = open;
         const film = videoRef.current;
@@ -333,8 +406,9 @@ export default function Showreel() {
         if (!open) film.pause();
         else if (!userPaused.current) film.play().catch(() => {});
       } });
-      // One continuous track. The rail leads the bank and the glass turns last.
-      master.to(traj, {
+      // One continuous track, in the dark: the rail leads the bank and the glass turns last.
+      const arrival = gsap.timeline();
+      arrival.to(traj, {
         motionPath: { path: [
           { xPercent: 0, yPercent: 0 }, { xPercent: -13, yPercent: 12 },
           { xPercent: 12, yPercent: 6 }, { xPercent: 17, yPercent: -2 },
@@ -357,22 +431,38 @@ export default function Showreel() {
         .fromTo(floor, { xPercent: -18, scaleX: 0.78 }, { xPercent: 8, scaleX: 0.46, opacity: 0.18, duration: 0.32, ease: 'sine.inOut' }, 0.05)
         .fromTo(glare, { xPercent: 0, opacity: 0 }, { xPercent: 160, opacity: 0.85, duration: 0.17 }, 0.29)
         .to(glare, { xPercent: 248, opacity: 0, duration: 0.13 }, 0.46)
-        .to(topLine, { x: '-30.5vw', y: '-11vh', scale: 0.88, duration: 0.32, ease: 'sine.inOut' }, 0.055)
-        .to(botLine, { x: '30.5vw', y: '12vh', scale: 0.96, duration: 0.30, ease: 'sine.inOut' }, 0.15)
-        .to(topSolid, { opacity: 0, duration: 0.15 }, 0.14)
-        .to(topStroke, { opacity: 0.42, duration: 0.15 }, 0.14)
-        .to(botSolid, { opacity: 0, duration: 0.15 }, 0.37)
-        .to(botStroke, { opacity: 0.52, duration: 0.15 }, 0.37)
-        .to(screenShade, { opacity: 0, duration: 0.075, ease: 'power2.inOut' }, 0.535)
-        .to(controls, { autoAlpha: 1, y: 0, duration: 0.045 }, 0.60)
+        .to(screenShade, { opacity: 0, duration: 0.075, ease: 'power2.inOut' }, 0.5);
+      if (rim) arrival.fromTo(rim, { opacity: 0.35 }, { opacity: 1, backgroundPosition: '100% 80%', duration: 0.37 }, 0.08);
+
+      const light = lightRef.current;
+      master.add(arrival.timeScale(1.42), 0)
+        // "Less talking" goes quiet, and the phone is there in the dark.
+        .to(topLine, { scale: 0.06, duration: 0.12, ease: 'power2.inOut' }, 0)
+        .to(topLine, { autoAlpha: 0, duration: 0.03 }, 0.09)
+        .to([traj, floor], { autoAlpha: 1, duration: 0.05 }, 0.05)
+        .to(light, { sweep: 1, duration: 0.2, ease: 'sine.inOut' }, 0.06)
+        // Crimson comes up behind it, and "More showing" with it.
+        .to(light, { bloom: 1, duration: 0.18, ease: 'sine.inOut' }, 0.12)
+        .to(light, { room: 1, duration: 0.18, ease: 'sine.inOut' }, 0.22)
+        .fromTo(bloom, { autoAlpha: 0, scale: 0.35 }, { autoAlpha: 1, scale: 1, duration: 0.2, ease: 'sine.inOut' }, 0.17)
+        .to(botLine, { autoAlpha: 1, duration: 0.05 }, 0.18)
+        .to(botLine, { scale: () => split().scale, duration: 0.2, ease: 'power2.out' }, 0.18)
+        .to(words, { x: (i: number) => (i ? split().showing : split().more), duration: 0.2, ease: 'power2.out' }, 0.18)
+        // Into the film until it is all there is, then back out to the whole phone.
+        .to(film, { autoAlpha: 1, duration: 0.012 }, DIVE - 0.012)
+        .to(scaleWrap, { scale: cover, duration: 0.1, ease: 'power2.inOut' }, DIVE)
+        .to(botLine, { scale: () => split().scale * 1.5, duration: 0.1, ease: 'power2.in' }, DIVE)
+        .set(botLine, { autoAlpha: 0 }, DIVE + 0.1)
+        .to(scaleWrap, { scale: 1, duration: WHOLE - PULL, ease: 'power2.inOut' }, PULL)
+        .to(film, { autoAlpha: 0, duration: 0.012 }, WHOLE)
+        .to(light, { bloom: 0.55, duration: 0.1 }, WHOLE - 0.06)
+        .to(controls, { autoAlpha: 1, y: 0, duration: 0.03 }, WHOLE)
         .to(controls, { autoAlpha: 0, duration: 0.045 }, 0.79)
-        .to([floor, topLine, botLine], { autoAlpha: 0, duration: 0.11 }, 0.80)
+        .to([floor, bloom], { autoAlpha: 0, duration: 0.11 }, 0.80)
         .to(scaleWrap, { scale: 0.07, autoAlpha: 0, duration: 0.16, ease: 'power2.inOut' }, 0.82)
         .to(exit, { grow: 1, duration: 0.12, ease: 'back.out(2.2)', onUpdate: placeExit }, 0.89)
         .to(exit, { close: 1, duration: 0.17, ease: 'power2.inOut', onUpdate: placeExit }, 0.93)
         .to(exit, { land: 1, duration: 0.14, ease: 'power2.inOut', onUpdate: placeExit }, 0.98);
-      if (rim) master.fromTo(rim, { opacity: 0.35 }, { opacity: 1, backgroundPosition: '100% 80%', duration: 0.37 }, 0.08);
-
       // The previous sticky section clears the viewport before the showreel entrance starts.
       gsap.timeline({ scrollTrigger: {
         trigger: section, start: 'top top', end: '+=331%', pin: stage,
@@ -396,19 +486,18 @@ export default function Showreel() {
       aria-labelledby="showreel-title"
     >
       <div ref={stageRef} className="showreel__stage">
+        <span className="showreel__bloom" aria-hidden="true" />
         <span className="showreel__shadow" aria-hidden="true" />
         <h2 id="showreel-title" className="showreel__title" aria-label="Less talking. More showing.">
           <span ref={topLineRef} className="showreel__line showreel__line--top" aria-hidden="true">
             <span className="showreel__solid">
               Less talking<span className="m-dot" />
             </span>
-            <span className="showreel__stroke">Less talking.</span>
           </span>
           <span ref={botLineRef} className="showreel__line showreel__line--bot" aria-hidden="true">
             <span className="showreel__solid">
-              More showing<span className="m-dot" />
+              <span className="showreel__word">More</span> <span className="showreel__word">showing<span className="m-dot" /></span>
             </span>
-            <span className="showreel__stroke">More showing.</span>
           </span>
         </h2>
 
@@ -419,6 +508,7 @@ export default function Showreel() {
           <div ref={trajRef} className="showreel__traj">
             <div ref={rotRef} className="showreel__rot">
               <div ref={scaleRef} className="showreel__scale">
+                <canvas ref={filmRef} className="showreel__film" width={1080} height={1920} aria-hidden="true" />
                 <div className="showreel__device">
                   <canvas ref={assetCanvasRef} className="showreel__asset" aria-hidden="true" onClick={togglePlay} />
                   {/* Milled Graphite Black Titanium chassis slices (5 optimized layers) */}

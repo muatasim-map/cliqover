@@ -139,7 +139,7 @@
     align-items: center;
   }
 
-  .workspace:has(.example) { grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 6vw, 72px); }
+  .workspace:has(.example) { grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 4.5vh, 52px); padding-top: clamp(30px, 4.5vh, 52px); }
   .example { min-width: 0; }
 
   .eyebrow {
@@ -180,10 +180,10 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 10px;
-    max-width: 600px;
-    padding: 7px 7px 7px 16px;
+    max-width: 760px;
+    padding: 8px 8px 8px 24px;
     border: 1px solid var(--labs-line-strong);
-    border-radius: 14px;
+    border-radius: 999px;
     background: var(--labs-surface);
     box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
     transition: border-color 0.22s ease, box-shadow 0.22s ease;
@@ -206,7 +206,11 @@
     background: transparent;
     padding: 4px 2px;
     color: #ffffff;
-    font: 500 1rem var(--font-2);
+    font: 600 1.2rem var(--font-2);
+  }
+
+  .form input:focus-visible {
+    outline: none;
   }
 
   .form input::placeholder {
@@ -218,13 +222,13 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 0 18px;
+    min-height: 54px;
+    padding: 0 26px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 999px;
     background: var(--labs-accent);
     color: #ffffff;
-    font: 700 0.9rem var(--font-2);
+    font: 700 1rem var(--font-2);
     cursor: pointer;
     white-space: nowrap;
     transition: background 0.2s ease, transform 0.2s ease;
@@ -243,8 +247,8 @@
     margin: 14px 0 0;
     padding: 0;
     list-style: none;
-    color: var(--labs-subtle);
-    font-size: 0.82rem;
+    color: var(--labs-muted);
+    font-size: 0.95rem;
   }
 
   .trustRow li {
@@ -1720,7 +1724,7 @@
 /* The example audit sits under the form, so both fit on one screen. */
 @layer template.sections {
   .workspace:has(.example) { padding-top: clamp(28px, 4vw, 48px); }
-  .workspace:has(.example) .intro h1 { margin-bottom: 20px; font-size: clamp(2.5rem, 5vw, 4.4rem); }
+  .workspace:has(.example) .intro h1 { margin: 0 0 24px; font-size: clamp(2.5rem, 6.5vw, 6.2rem); }
 }
 
 /* A quieter site title, so the score and vessels are on the first screen of a report. */

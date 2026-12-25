@@ -9,24 +9,29 @@
 .specimen .tag { color: #ff8e88; font: 650 .74rem/1.4 ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .specimen .site { margin-top: 4px; color: #d6cfd8; overflow-wrap: anywhere; }
 .specimen .vessels { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(8px, 1.3vw, 18px); }
-.vessels button { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: #b7b1be; font: inherit; font-size: .78rem; line-height: 1.3; text-align: center; cursor: pointer; }
+.vessels button { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: #b7b1be; font: inherit; font-size: clamp(.8rem, 1vw, .95rem); line-height: 1.3; text-align: center; transition: color .25s; cursor: pointer; }
 .glass { position: relative; display: block; width: 100%; height: clamp(150px, 26vh, 250px); overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: #17141b; transition: border-color .25s; }
 .glass[data-empty="true"] { border-style: dashed; }
 .glass canvas { display: block; width: 100%; height: 100%; }
-.vessels strong { color: #fff; font: 800 clamp(1.15rem, 2vw, 1.7rem)/1 var(--font-1); font-variant-numeric: tabular-nums; }
+.vessels strong { color: #fff; margin-top: 6px; font: 800 clamp(1.3rem, 2.5vw, 2.2rem)/1 var(--font-1); font-variant-numeric: tabular-nums; }
+.vessels button:hover { color: #fff; }
 .vessels button:hover .glass { border-color: rgba(255,142,136,.6); }
 .vessels button[aria-pressed="true"] { color: #fff; }
 .vessels button[aria-pressed="true"] .glass { border-color: #ff8e88; box-shadow: 0 0 34px rgba(197,14,13,.38); }
 .specimen :focus-visible { outline: 2px solid #ff8a85; outline-offset: 3px; }
-.detail { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 14px 32px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); }
-.detail h3 { font: 750 1.35rem/1.15 var(--font-1); }
-.specimen .detail p { margin-top: 6px; color: #b7b1be; font-size: .86rem; }
-.detail a { display: inline-block; margin-top: 10px; color: #ff9c97; font-size: .86rem; font-weight: 650; text-underline-offset: 3px; }
-.specimen .detail ul { display: grid; gap: 10px; }
-.detail li { display: grid; gap: 2px; font-size: .9rem; overflow-wrap: anywhere; }
-.detail li span { color: #b7b1be; font-size: .83rem; }
+/* The red part of the line sits under the vessel whose findings are shown. */
+.detail { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 16px 40px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.14); }
+.detail::before { content: ''; position: absolute; top: -2px; left: 0; width: calc(100% / var(--count)); height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #ff5854 25% 75%, transparent); transform: translateX(calc(var(--pick) * 100%)); }
+.detail h3 { font: 800 clamp(1.6rem, 2.6vw, 2.4rem)/1 var(--font-1); letter-spacing: -.04em; }
+.specimen .detail p { margin-top: 8px; color: #b7b1be; font-size: 1rem; }
+.detail a { display: inline-block; margin-top: 10px; color: #ff9c97; font-size: 1rem; font-weight: 650; text-underline-offset: 3px; }
+.specimen .detail ul { display: grid; gap: 16px; }
+.detail li { display: grid; gap: 3px; font-size: 1.1rem; line-height: 1.35; overflow-wrap: anywhere; }
+.detail li span { max-width: 62ch; color: #b7b1be; font-size: 1rem; line-height: 1.45; }
 .specimen .detail .clear { margin: 0; align-self: center; }
+@media (prefers-reduced-motion: no-preference) { .detail::before { transition: transform .7s linear(0, .3 14%, .92 34%, 1.07 48%, .98 68%, 1); } }
 @media (max-width: 720px) {
+  .detail::before { display: none; }
   .specimen .vessels { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 20px; }
   .glass { width: min(100%, 60px); height: 140px; }
   .vessels button { font-size: .72rem; }

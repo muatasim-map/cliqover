@@ -6,9 +6,15 @@
 
 /* Experimental monumental typography (solid + contour layers split horizontally around device) */
 #showreel .showreel__title { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; margin: 0; }
-#showreel .showreel__line { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--font-1); font-size: clamp(34px, min(5.8vw, 9.2svh), 92px); font-weight: 800; line-height: 0.88; letter-spacing: -0.055em; will-change: transform, opacity; }
+#showreel .showreel__line { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; font-family: var(--font-1); font-size: min(14.5vw, 46svh); font-weight: 800; line-height: 0.88; letter-spacing: -0.055em; will-change: transform, opacity; }
 #showreel .showreel__solid { display: block; color: var(--color-2); will-change: opacity; }
-#showreel .showreel__stroke { position: absolute; inset: 0; display: block; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-2) 84%, transparent); opacity: 0; will-change: opacity; }
+
+#showreel .showreel__word { display: inline-block; }
+
+/* Crimson light behind the phone */
+#showreel .showreel__bloom { position: absolute; left: 50%; top: 50%; z-index: 0; width: min(120vw, 150svh); aspect-ratio: 1; margin: calc(min(120vw, 150svh) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgb(214 18 16 / .85), rgb(150 8 10 / .5) 34%, rgb(90 0 6 / .2) 62%, transparent); visibility: hidden; pointer-events: none; }
+/* The film on its own, laid exactly over the 3D phone's screen, so it can grow to fill the window and stay sharp */
+#showreel .showreel__film { position: absolute; left: 50%; top: 50%; z-index: 9; width: calc(var(--reel-h) * .442); height: calc(var(--reel-h) * .951); margin: calc(var(--reel-h) * -.4755) 0 0 calc(var(--reel-h) * -.221); border-radius: calc(var(--reel-h) * .064); object-fit: cover; background: #080809 url('/images/showreel-poster.webp') center / cover; transform: translateZ(1px); visibility: hidden; pointer-events: none; }
 
 /* 3D Perspective Stage & Nested Transform Wrappers (~84svh max with sleek edge-to-edge screen ratio) */
 #showreel .showreel__scene {

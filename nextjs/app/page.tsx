@@ -13,6 +13,7 @@ import Method from '@/components/sections/Method';
 import Contact from '@/components/sections/Contact';
 import Footer from '@/components/sections/Footer';
 import Motion from '@/components/Motion';
+import ScrollAhead from '@/components/ui/ScrollAhead';
 import FluidCursor from '@/components/ui/FluidCursor';
 
 export default function Page() {
@@ -37,6 +38,7 @@ export default function Page() {
       </main>
       <Footer />
       <Motion />
+      <ScrollAhead />
       <FluidCursor />
     </>
   );

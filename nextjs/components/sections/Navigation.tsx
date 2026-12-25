@@ -1,10 +1,12 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import NavMenu from '@/components/ui/NavMenu';
+import { SERVICE_PAGE } from '@/lib/site';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -19,7 +21,7 @@ const SECTION_THEME: Record<string, LogoTheme> = {
   again: 'dark',
   showreel: 'dark',
   method: 'light',
-  contact: 'light',
+  contact: 'red',
   footer: 'dark',
   fold: 'dark',
   build: 'light',
@@ -29,6 +31,7 @@ const SECTION_THEME: Record<string, LogoTheme> = {
 
 /** navigation: fixed top bar with transparent adaptive Cliqover logo, section links, Start a project CTA, and phone menu */
 export default function Navigation({ base = '' }: { /** '/' on pages other than the homepage, so section links lead back to it. */ base?: '' | '/' }) {
+  const onServicePage = usePathname() === SERVICE_PAGE;
   const headerRef = useRef<HTMLElement>(null);
   const [logoTheme, setLogoTheme] = useState<LogoTheme>('dark');
   const [isScrolled, setIsScrolled] = useState(false);
@@ -133,6 +136,9 @@ export default function Navigation({ base = '' }: { /** '/' on pages other than 
         <ul data-8b-items=":scope > li">
           <li>
             <a className="m-link-2" href={`${base}#capabilities`} data-active={activeSection === 'capabilities' ? 'true' : undefined}>Services</a>
+          </li>
+          <li>
+            <a className="m-link-2" href={SERVICE_PAGE} data-active={onServicePage ? 'true' : undefined} aria-current={onServicePage ? 'page' : undefined}>Websites &amp; apps</a>
           </li>
           <li>
             <a className="m-link-2" href={`${base}#work`} data-active={activeSection === 'work' ? 'true' : undefined}>Work</a>

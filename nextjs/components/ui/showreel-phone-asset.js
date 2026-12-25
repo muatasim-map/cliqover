@@ -633,7 +633,11 @@ export function createSmartphone(video) {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.minFilter = THREE.LinearFilter;
       texture.magFilter = THREE.LinearFilter;
-      const screenMaterial = new THREE.MeshBasicMaterial({ map: texture, color: 0xffffff });
+      // Fill the screen without squeezing the film, and keep its own colours.
+      const fit = Math.min(1, (S.screenW / S.screenH) / (video.videoWidth / video.videoHeight || 9 / 16));
+      texture.repeat.x = fit;
+      texture.offset.x = (1 - fit) / 2;
+      const screenMaterial = new THREE.MeshBasicMaterial({ map: texture, color: 0xffffff, toneMapped: false });
 
       const screenGeo = new THREE.ShapeGeometry(createRoundedRectShape(S.screenW, S.screenH, S.screenR), 24);
       applyPlanarUVs(screenGeo, S.screenW, S.screenH);

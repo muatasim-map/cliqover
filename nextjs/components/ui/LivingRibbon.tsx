@@ -177,6 +177,7 @@ export default function LivingRibbon() {
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       const silk = silkTexture(THREE, photo);
+      const darkEl = band.querySelector<HTMLElement>('#capabilities');
       const cardEls = Array.from(band.querySelectorAll<HTMLElement>('.capabilities__deck > .service'));
 
       const u = {
@@ -213,6 +214,41 @@ export default function LivingRibbon() {
       const surfaceAttr = new THREE.BufferAttribute(surface, 2).setUsage(THREE.DynamicDrawUsage);
       geometry.setAttribute('position', positionAttr);
       geometry.setAttribute('surface', surfaceAttr);
+      const normals = new Float32Array(vertexCount * 3);
+      const normalAttr = new THREE.BufferAttribute(normals, 3).setUsage(THREE.DynamicDrawUsage);
+      geometry.setAttribute('normal', normalAttr);
+      normals.set([0, 1, 0], 0);
+      normals.set([0, -1, 0], south * 3);
+      // The skin is a regular grid, so each normal comes from its four neighbours. Much cheaper than
+      // computeVertexNormals(), which walks every triangle on every frame.
+      const shade = () => {
+        for (let r = 0; r < RINGS; r++) {
+          const up = ring(Math.max(0, r - 1));
+          const down = ring(Math.min(RINGS - 1, r + 1));
+          const own = ring(r);
+          for (let j = 0; j < SEGS; j++) {
+            const a = (up + j) * 3;
+            const b = (down + j) * 3;
+            const c = (own + (j ? j - 1 : SEGS - 1)) * 3;
+            const e = (own + (j + 1 < SEGS ? j + 1 : 0)) * 3;
+            const rx = positions[b]! - positions[a]!;
+            const ry = positions[b + 1]! - positions[a + 1]!;
+            const rz = positions[b + 2]! - positions[a + 2]!;
+            const jx = positions[e]! - positions[c]!;
+            const jy = positions[e + 1]! - positions[c + 1]!;
+            const jz = positions[e + 2]! - positions[c + 2]!;
+            const nx = ry * jz - rz * jy;
+            const ny = rz * jx - rx * jz;
+            const nz = rx * jy - ry * jx;
+            const size = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+            const o = (own + j) * 3;
+            normals[o] = nx / size;
+            normals[o + 1] = ny / size;
+            normals[o + 2] = nz / size;
+          }
+        }
+        normalAttr.needsUpdate = true;
+      };
       geometry.setIndex(indices);
       const mesh = new THREE.Mesh(geometry, material);
       mesh.frustumCulled = false;
@@ -223,6 +259,11 @@ export default function LivingRibbon() {
 
       const cos = Array.from({ length: SEGS }, (_, j) => Math.cos((j / SEGS) * Math.PI * 2));
       const sin = Array.from({ length: SEGS }, (_, j) => Math.sin((j / SEGS) * Math.PI * 2));
+
+      // The flat stretch of the strand has the same section on every ring: worked out once.
+      const flat = { px: 0.74, pz: 0.86 };
+      const flatCos = cos.map((c) => Math.sign(c) * Math.abs(c) ** flat.px);
+      const flatSin = sin.map((s) => Math.sign(s) * Math.abs(s) ** flat.pz);
 
       let m: RibbonMetrics = measureRibbon(band);
       let length = 1000;
@@ -353,8 +394,9 @@ export default function LivingRibbon() {
           const z = f[2]!;
 
           const round = Math.max(1 - wide, bulb);
-          const px = lerp(0.74, 1, round);
-          const pz = lerp(0.86, 1, round);
+          const px = lerp(flat.px, 1, round);
+          const pz = lerp(flat.pz, 1, round);
+          const isFlat = round < 0.002;
           const fold = wide * (1 - bulb) * (0.72 * Math.sin(d / 235) + 0.2 * heave);
           const ct = Math.cos(fold);
           const st = Math.sin(fold);
@@ -362,8 +404,8 @@ export default function LivingRibbon() {
           for (let j = 0; j < SEGS; j++) {
             const c = cos[j]!;
             const s = sin[j]!;
-            const a = Math.sign(c) * Math.abs(c) ** px * rx;
-            const b = -Math.sign(s) * Math.abs(s) ** pz * rz;
+            const a = (isFlat ? flatCos[j]! : Math.sign(c) * Math.abs(c) ** px) * rx;
+            const b = -(isFlat ? flatSin[j]! : Math.sign(s) * Math.abs(s) ** pz) * rz;
             const p = a * ct - b * st;
             const q = a * st + b * ct;
             put(base + j, x + f[3]! * p + f[6]! * q, y + f[4]! * p + f[7]! * q, z + f[5]! * p + f[8]! * q, a, d);
@@ -389,12 +431,14 @@ export default function LivingRibbon() {
         }
         positionAttr.needsUpdate = true;
         surfaceAttr.needsUpdate = true;
-        geometry.computeVertexNormals();
+        shade();
       };
 
       const draw = () => {
         const rect = band.getBoundingClientRect();
         const viewTop = -rect.top;
+        // From here on the window is all black: the strand's shadow cannot show, and it costs a blur of the window per frame.
+        canvas.toggleAttribute('data-on-dark', Boolean(darkEl) && darkEl!.getBoundingClientRect().top <= 0);
         const top = Math.max(0, rect.top);
         canvas.style.clipPath = `inset(${top}px 0 ${Math.max(0, m.height - rect.bottom)}px 0)`;
 
@@ -426,8 +470,12 @@ export default function LivingRibbon() {
           card.toggleAttribute('data-lit', i === reading && drain < 0.5);
           if (i !== reading) return;
           const box = boxes[i]!;
-          card.style.setProperty('--light-x', `${(clamp((x - box.left) / box.width, 0, 1) * 100).toFixed(1)}%`);
-          card.style.setProperty('--light-y', `${(clamp((y - box.top) / box.height, 0, 1) * 100).toFixed(1)}%`);
+          // Whole steps only: each change repaints the edge of a card as wide as the page.
+          const spot = [(x - box.left) / box.width, (y - box.top) / box.height].map((v) => Math.round(clamp(v, 0, 1) * 50) * 2);
+          if (card.dataset.light === spot.join()) return;
+          card.dataset.light = spot.join();
+          card.style.setProperty('--light-x', `${spot[0]}%`);
+          card.style.setProperty('--light-y', `${spot[1]}%`);
         });
       };
 

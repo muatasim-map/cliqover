@@ -179,6 +179,27 @@ export default function Again() {
       const fill = fillRef.current;
       if (!section || !field || !wheel || !ambient || !fill) return;
 
+      const names = Array.from(section.querySelectorAll<HTMLElement>('.gw__name'));
+      const sheens = Array.from(section.querySelectorAll<HTMLElement>('.gw__sheen'));
+
+      // The heading swings up into place as the section arrives
+      gsap.fromTo(
+        section.querySelector('#again-title'),
+        { yPercent: 90, rotation: 5, transformOrigin: '0% 100%', opacity: 0 },
+        { yPercent: 0, rotation: 0, opacity: 1, ease: 'power3.out', scrollTrigger: { trigger: section, start: 'top 70%', end: 'top 8%', scrub: 0.5 } }
+      );
+
+      // The whole wheel leans into a fast scroll and swings back when it stops
+      const swing = gsap.quickTo(wheel, 'rotationY', { duration: 0.7, ease: 'power3.out' });
+      const dip = gsap.quickTo(wheel, 'rotationZ', { duration: 0.9, ease: 'back.out(2.2)' });
+      const settle = gsap.delayedCall(0.09, () => { swing(0); dip(0); }).pause();
+      const leanInto = (velocity: number) => {
+        const v = gsap.utils.clamp(-1, 1, velocity / 2600);
+        swing(v * -16);
+        dip(v * 3.5);
+        settle.restart(true);
+      };
+
       const animateStoryChange = (dir: number) => {
         const l1 = line1Ref.current;
         const l2 = line2Ref.current;
@@ -188,12 +209,12 @@ export default function Again() {
         gsap.fromTo(
           l1,
           { yPercent: travel * 105, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.28, ease: 'power3.out', overwrite: 'auto' }
+          { yPercent: 0, opacity: 1, duration: 0.42, ease: 'power3.out', overwrite: 'auto' }
         );
         gsap.fromTo(
           l2,
-          { yPercent: travel * 105, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.32, delay: 0.045, ease: 'power3.out', overwrite: 'auto' }
+          { yPercent: travel * 115, rotation: travel * 5, transformOrigin: '100% 100%', opacity: 0 },
+          { yPercent: 0, rotation: 0, opacity: 1, duration: 0.62, delay: 0.05, ease: 'back.out(1.7)', overwrite: 'auto' }
         );
       };
 
@@ -235,6 +256,15 @@ export default function Again() {
           const d = i - focus;
           const absD = Math.abs(d);
 
+          // The client's name goes by behind the posters, faster than they do
+          const name = names[i];
+          if (name) {
+            const seen = Math.max(0, 1 - absD * 1.35) * (1 - exitT);
+            name.style.visibility = seen ? 'visible' : 'hidden';
+            name.style.opacity = seen.toFixed(3);
+            name.style.transform = `translate(-50%, -50%) translateX(${(d * 62).toFixed(2)}vw) skewX(${(d * -9).toFixed(2)}deg)`;
+          }
+
           if (absD > 2.4) {
             if (orbitEl.style.visibility !== 'hidden') {
               orbitEl.style.opacity = '0';
@@ -272,6 +302,10 @@ export default function Again() {
           perspEl.style.transform = `rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`;
           perspEl.style.filter = `brightness(${brightness.toFixed(3)})`;
 
+          // A streak of light crosses each poster on its way in, and is gone once it stands in the middle
+          const sheen = sheens[i];
+          if (sheen) sheen.style.transform = `translateX(${((1.25 - d * 2.4) * 100).toFixed(1)}%) skewX(-14deg)`;
+
           if (tiltEl && absD >= 0.35) {
             gsap.set(tiltEl, { rotationX: 0, rotationY: 0 });
           }
@@ -294,6 +328,7 @@ export default function Again() {
           start: 'top top',
           end: 'bottom bottom',
           scrub: 0.2,
+          onUpdate: (self) => leanInto(self.getVelocity()),
           invalidateOnRefresh: true,
           onRefresh: () => renderFromProgress(driver.progress, 1),
         },
@@ -336,6 +371,17 @@ export default function Again() {
     <section ref={sectionRef} id="again" data-8b-section="again" aria-labelledby="again-title">
       <div className="gw__stage">
         <div ref={ambientRef} className="gw__ambient" aria-hidden="true" />
+        <div className="gw__names" aria-hidden="true">
+          {POSTERS.map((poster) => (
+            <span
+              key={poster.id}
+              className="gw__name"
+              style={{ '--glow': poster.ambientRgb.join(', '), fontSize: `min(${Math.min(23, 165 / poster.client.length).toFixed(1)}vw, 46svh)` } as React.CSSProperties}
+            >
+              {poster.client}
+            </span>
+          ))}
+        </div>
 
         <div className="again__head">
           <h2 className="m-text-3" id="again-title">
@@ -380,6 +426,7 @@ export default function Again() {
                     orbitRefs.current[idx] = el;
                   }}
                   className="gw__orbit"
+                  style={{ '--glow': poster.ambientRgb.join(', ') } as React.CSSProperties}
                 >
                   <div
                     ref={(el) => {
@@ -405,10 +452,12 @@ export default function Again() {
                           data-cursor={isHero ? poster.cursorMode : undefined}
                         >
                           {posterImg}
+                          <span className="gw__sheen" aria-hidden="true" />
                         </a>
                       ) : (
                         <div className="gw__poster" data-hero={isHero ? 'true' : 'false'}>
                           {posterImg}
+                          <span className="gw__sheen" aria-hidden="true" />
                         </div>
                       )}
                     </div>

@@ -1,0 +1,32 @@
+/* Homepage finish: small touches on top of the sections' own styles. */
+@layer template.sections {
+/* Main buttons fill with the hero's liquid, poured from their dot. */
+body:has(#hero) .m-btn::after { inset: 0; left: 0; top: 0; width: auto; height: auto; margin: 0; border-radius: inherit; background: linear-gradient(rgb(40 0 4 / .56), rgb(40 0 4 / .56)), url('/images/hero-sphere.jpg') 30% 40% / 260% auto; transform: none; clip-path: circle(0 at 22px 50%); transition: clip-path .6s cubic-bezier(.3, .7, .2, 1), background-position 2.4s ease-out; }
+@media (hover: hover) { body:has(#hero) .m-btn:hover::after { transform: none; clip-path: circle(130% at 22px 50%); background-position: 0 0, 75% 65%; } }
+body:has(#hero) .m-btn:active { scale: .97; }
+
+/* Over the crimson enquiry section the bar turns crimson too, and its button white. */
+#navigation[data-logo-theme="red"] .nav__cta { background: var(--color-2); color: var(--color-1); box-shadow: none; }
+#navigation[data-logo-theme="red"] .nav__cta::before { background: var(--color-3); }
+@media (hover: hover) { #navigation[data-logo-theme="red"] .nav__cta:hover { color: var(--color-2); } }
+
+/* The heading starts clear of the bar when a button leads here. */
+#contact { padding-top: clamp(104px, 13vh, 136px); }
+
+/* Projects: the one you point at comes forward, the others step back. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #work .case__media { transition: scale .9s cubic-bezier(.2, .8, .2, 1); }
+  #work .case__link { transition: opacity .4s; }
+  #work .case__link:hover .case__media { scale: 1.045; }
+  #work .work__track:has(.case__link:hover) .case__link:not(:hover) { opacity: .45; }
+}
+
+.footer__end { white-space: nowrap; }
+body:has(#hero) ::selection { background: var(--color-3); color: var(--color-2); }
+body:has(#hero) #contact ::selection { background: var(--color-1); }
+}
+
+/* The scrollbar belongs to the page instead of leaving a white strip beside the dark sections */
+@media (pointer: fine) {
+  html:has(#hero) { scrollbar-color: #c50e0d #0d0c11; scrollbar-width: thin; }
+}
