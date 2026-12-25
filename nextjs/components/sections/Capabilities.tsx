@@ -119,17 +119,17 @@ export default function Capabilities() {
       const section = sectionRef.current;
       if (!section) return;
 
-      // Refined variable-weight + optical tracking entrance for "What we do." synced with the Living Ribbon arrival
+      // Stretch-and-settle entrance (transform only: a changing font weight redraws the heading on every frame) for "What we do." synced with the Living Ribbon arrival
       const titleInner = section.querySelector<HTMLElement>('.capabilities__title-inner');
       const lead = section.querySelector<HTMLElement>('.capabilities__lead');
 
       if (titleInner) {
         gsap.fromTo(
           titleInner,
-          { fontWeight: 500, letterSpacing: '-0.015em', yPercent: 28 },
+          { scaleX: 0.9, scaleY: 1.12, yPercent: 34, transformOrigin: '0% 100%' },
           {
-            fontWeight: 800,
-            letterSpacing: '-0.055em',
+            scaleX: 1,
+            scaleY: 1,
             yPercent: 0,
             ease: 'power3.out',
             scrollTrigger: {

@@ -3,7 +3,7 @@
 #capabilities { position: relative; padding: clamp(108px, 13.5svh, 152px) var(--space-1) var(--space-2); background: var(--color-1); color: var(--color-2); }
 #capabilities::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(52% 28% at 14% 26%, rgba(197, 14, 13, 0.13) 0%, transparent 72%), radial-gradient(48% 26% at 88% 52%, rgba(197, 14, 13, 0.1) 0%, transparent 70%), radial-gradient(54% 24% at 24% 78%, rgba(197, 14, 13, 0.085) 0%, transparent 72%); }
 #capabilities .capabilities__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; margin-bottom: clamp(40px, 7vh, 80px); }
-#capabilities .capabilities__title-inner { display: inline-block; will-change: transform, font-weight, letter-spacing; }
+#capabilities .capabilities__title-inner { display: inline-block; font-weight: 800; letter-spacing: -0.055em; will-change: transform; }
 #capabilities .capabilities__lead { max-width: 27rem; color: var(--color-5); will-change: transform, opacity; }
 /* The gap is where the ribbon shows between the cards (measured by lib/hero/ribbon-path.ts) */
 #capabilities .capabilities__deck { display: grid; gap: clamp(76px, 15svh, 144px); }

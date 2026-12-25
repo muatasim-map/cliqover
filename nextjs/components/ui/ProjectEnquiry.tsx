@@ -176,6 +176,7 @@ export default function ProjectEnquiry({ services }: { services?: ServiceId[] })
         <h3 className="enquiry__title" id="enquiry-form-title" tabIndex={-1} ref={heading}>{sent ? 'Enquiry sent.' : 'Tell us about yourself.'}</h3>
         {sent ? (
           <>
+            <img className="enquiry__lamp" src="/images/logo/lamp.svg" alt="" width={96} height={96} />
             <p className="enquiry__lead">Thanks for getting in touch. We’ll reply using the contact details you provided.</p>
             <button type="button" className="m-btn enquiry__primary" onClick={() => {
               setSelected([]);

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import WishLamp from '@/components/ui/WishLamp';
 import ProjectEnquiry, { type ServiceId } from '@/components/ui/ProjectEnquiry';
 
 const SOCIALS = [
@@ -16,7 +17,10 @@ export default function Contact({ lead = 'Whatever you\'re planning next, let\'s
           <span className="contact__line"><span className="contact__voice">Let&apos;s make it</span></span>{' '}
           <span className="contact__line contact__line--dark"><span className="contact__voice">happen<span className="m-dot">.</span></span></span>
         </h2>
-        <p className="contact__lead">{lead}</p>
+        <div className="contact__aside">
+          <WishLamp />
+          <p className="contact__lead">{lead}</p>
+        </div>
       </header>
       <ProjectEnquiry services={services} />
       <div className="contact__grid">

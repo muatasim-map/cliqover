@@ -434,6 +434,7 @@ export default function LivingRibbon() {
         shade();
       };
 
+      let turnOfLight = 0;
       const draw = () => {
         const rect = band.getBoundingClientRect();
         const viewTop = -rect.top;
@@ -452,7 +453,8 @@ export default function LivingRibbon() {
         u.uFlow.value = window.scrollY * 0.3;
         shape(out, drain, viewTop);
         renderer.render(scene, camera);
-        light(out, viewTop);
+        // The glow on the cards eases by itself, so every third frame is enough
+        if (turnOfLight++ % 3 === 0) light(out, viewTop);
       };
 
       // The strand is behind the cards, so it shows on them as light: a glow round the card being read, brightest

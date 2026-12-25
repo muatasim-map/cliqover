@@ -15,7 +15,7 @@
 .belt { display: flex; width: max-content; }
 .belt span { display: flex; flex: none; }
 .belt b { display: flex; align-items: center; font: 800 clamp(30px, 4.4vw, 72px)/1 var(--font-1); letter-spacing: -.045em; }
-.belt b i { width: .28em; height: .28em; margin: .1em .5em 0; border-radius: 50%; background: var(--color-2); }
+.belt b i { width: .8em; height: .8em; margin: 0 .36em; border-radius: 50%; background: url('/images/logo/lamp.svg') center / cover; }
 
 /* Team: four doors of liquid; the one you point at opens */
 .team { padding: clamp(80px, 13vh, 150px) var(--space-1); background: var(--color-2); color: var(--color-1); }

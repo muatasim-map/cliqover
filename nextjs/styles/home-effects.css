@@ -52,12 +52,14 @@
   radial-gradient(ellipse 30% 44% at 80% 40%, rgb(150 8 20 / .36), transparent 72%); }
 
 /* ---- Enquiry: the hero's liquid runs under the red ---- */
-#contact { isolation: isolate; overflow: clip; }
-#contact::before { content: ""; position: absolute; inset: -12%; z-index: -1; pointer-events: none; background: url('/images/hero-sphere.jpg') 50% 50% / cover; mix-blend-mode: multiply; opacity: .4; }
+#contact { isolation: isolate; overflow: clip; background:
+  radial-gradient(ellipse 60% 420px at 16% 150px, rgb(255 70 56 / .34), transparent 75%),
+  linear-gradient(180deg, transparent 260px, rgb(60 0 6 / .38)),
+  linear-gradient(rgb(197 14 13 / .6), rgb(197 14 13 / .6)),
+  url('/images/hero-sphere.jpg') 50% 50% / cover, #c50e0d; background-blend-mode: normal, normal, normal, multiply, normal; }
 
 @media (prefers-reduced-motion: no-preference) {
   #labs::before { animation: home-drift 16s ease-in-out infinite alternate; }
-  #contact::before { animation: home-pour 26s ease-in-out infinite alternate; }
   @supports (animation-timeline: view()) {
     @media (min-width: 900px) {
       [data-8b-live] #contact { animation: home-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
@@ -65,15 +67,40 @@
   }
 }
 @keyframes home-drift { from { transform: translate3d(-5%, 3%, 0) scale(1); } to { transform: translate3d(6%, -4%, 0) scale(1.16); } }
-@keyframes home-pour { from { transform: translate3d(-3%, -3%, 0) scale(1.05) rotate(-1deg); } to { transform: translate3d(3%, 4%, 0) scale(1.22) rotate(4deg); } }
 @keyframes home-rise { from { clip-path: inset(0 7% 0 7% round 72px 72px 0 0); } to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
 }
 
 /* Enquiry heading and intro line only: the cards below keep their own styles */
 @layer template.sections {
 #contact .contact__lead { max-width: 22ch; font-size: clamp(1.25rem, 1.75vw, 1.7rem); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
-/* Light behind the heading, shade towards the cards, so the red has depth */
-#contact::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
-  radial-gradient(ellipse 60% 420px at 16% 150px, rgb(255 70 56 / .34), transparent 75%),
-  linear-gradient(180deg, transparent 260px, rgb(60 0 6 / .38)); }
+}
+
+/* The lamp from the logo, wherever something travels or a wish is granted */
+@layer template.sections {
+#method .method__runner { background: url('/images/logo/lamp.svg') center / cover; border-radius: 50%; box-shadow: 0 0 0 3px var(--color-3), 0 8px 22px rgb(197 14 13 / .45); }
+#work .work__bead::after { width: 30px; height: 30px; left: -15px; margin-top: -15px; background: url('/images/logo/lamp.svg') center / cover; box-shadow: 0 0 0 2px var(--color-3), 0 0 26px 4px rgb(214 24 20 / .6); }
+.enquiry__lamp { width: 96px; height: 96px; margin-top: 20px; border-radius: 50%; box-shadow: 0 0 0 5px var(--color-3); }
+@media (prefers-reduced-motion: no-preference) { .enquiry__lamp { animation: home-wish .9s cubic-bezier(.3, 1.6, .5, 1) both; } }
+@keyframes home-wish { from { opacity: 0; transform: translateY(20px) scale(.5) rotate(-25deg); } }
+}
+
+/* The wish lamp beside "Let's make it happen." (moved by WishLamp.tsx) */
+@layer template.sections {
+#contact .contact__aside { display: grid; gap: clamp(14px, 2.2vh, 24px); min-width: 0; }
+.wish { position: relative; }
+.wish__lamp { position: relative; display: flex; align-items: end; gap: 18px; padding: 0; border: 0; background: none; color: var(--color-2); font: inherit; text-align: left; cursor: grab; touch-action: manipulation; }
+.wish__lamp:active { cursor: grabbing; }
+.wish__lamp:focus-visible { outline: 2px solid var(--color-2); outline-offset: 10px; border-radius: 12px; }
+.wish__lamp svg { flex: none; width: clamp(170px, 18vw, 280px); height: auto; overflow: visible; transform-origin: 50% 96%; will-change: transform; }
+.wish__lid { transform-box: fill-box; transform-origin: 50% 100%; }
+.wish__glow { position: absolute; left: -30px; top: -40%; width: clamp(230px, 22vw, 340px); aspect-ratio: 1; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgb(255 206 130 / .6), transparent 66%); opacity: var(--charge, 0); }
+.wish__hint { max-width: 10ch; padding-bottom: 6px; font-size: 15px; font-weight: 600; line-height: 1.25; }
+/* Behind the cards, so the liquid runs in under them */
+.wish__pour { position: absolute; z-index: -1; left: 0; top: 0; pointer-events: none; }
+.wish__pour i { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; will-change: transform; background: radial-gradient(circle at 35% 28%, #fff1ea, #ff8d7c 16%, #d81a14 45%, #6d040a 82%, #35010a); }
+@media (prefers-reduced-motion: no-preference) {
+  .wish__lamp svg { animation: wish-nudge 6s ease-in-out infinite; }
+  .wish__lamp:is(:hover, :focus-visible) svg { animation: none; }
+}
+@keyframes wish-nudge { 0%, 82%, 100% { rotate: 0deg; } 86% { rotate: -3deg; } 90% { rotate: 2.4deg; } 94% { rotate: -1.4deg; } }
 }

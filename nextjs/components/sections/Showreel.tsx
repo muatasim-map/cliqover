@@ -87,9 +87,13 @@ export default function Showreel() {
     let observer: IntersectionObserver;
     let cleanup = () => {};
 
+    // Built in short pieces with a gap between them, so scrolling can carry on in the meantime
+    const gap = () => new Promise<void>((resolve) => { window.setTimeout(() => requestAnimationFrame(() => resolve()), 30); });
+
     const mount = async () => {
       const THREE = await import('three');
       const { createSmartphone, createStudioEnvironment } = await import('@/components/ui/showreel-phone-asset');
+      await gap();
       if (disposed) return;
       let renderer: import('three').WebGLRenderer;
       try {
@@ -103,6 +107,8 @@ export default function Showreel() {
       const scene = new THREE.Scene();
       const environment = createStudioEnvironment(renderer);
       scene.environment = environment.texture;
+      await gap();
+      if (disposed) { environment.dispose(); renderer.dispose(); return; }
       const phone = createSmartphone(video);
       scene.add(phone.group);
       phoneGroupRef.current = phone.group;
@@ -138,7 +144,9 @@ export default function Showreel() {
       sizeObserver.observe(canvas);
       resize();
       // Shaders and textures go to the graphics card now, so the first frame on screen costs nothing extra.
+      await gap();
       await renderer.compileAsync(scene, camera).catch(() => {});
+      await gap();
       if (disposed) {
         sizeObserver.disconnect();
         phone.dispose();
@@ -196,7 +204,7 @@ export default function Showreel() {
     let timer = 0;
     const rest = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => { stop(); setShouldLoadVideo(true); }, 220);
+      timer = window.setTimeout(() => { stop(); setShouldLoadVideo(true); }, 800);
     };
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
